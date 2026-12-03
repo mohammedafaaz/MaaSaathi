@@ -9,7 +9,7 @@ export type AccessUser = {
 
 export type Access = 'ok' | 'signin' | 'denied' | 'pending';
 
-export const PUBLIC_ROUTES = new Set(['/', '/how-it-works', '/sign-in', '/worker', '/care-team/apply', '/staff/accept']);
+export const PUBLIC_ROUTES = new Set(['/', '/how-it-works', '/sign-in', '/sign-up', '/worker', '/care-team/apply', '/staff/accept']);
 
 const has = (user: AccessUser, permission: string) => !!user?.permissions?.includes(permission);
 

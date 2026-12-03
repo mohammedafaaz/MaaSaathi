@@ -6,10 +6,11 @@ from datetime import date, datetime
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .auth import COOKIE_NAME, SESSION_DAYS, create_session_token, hash_password, require_roles, require_user, verify_password
-from .database import Base, engine, get_db
+from .auth import COOKIE_NAME, hash_password, require_roles, require_session_user, require_user, set_session_cookie, verify_password
+from .database import Base, engine, ensure_user_phone_column, get_db
 from .models import (
     AccountType,
     ApplicationStatus,
@@ -27,7 +28,9 @@ from .schemas import (
     CheckinInput,
     FollowUpInput,
     FollowUpStatusInput,
+    LoginInput,
     MotherProfileInput,
+    MotherRegistrationInput,
     ProfessionalApplicationInput,
     StaffLoginInput,
     WorkerMotherInput,
@@ -37,6 +40,7 @@ from .schemas import (
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     Base.metadata.create_all(bind=engine)
+    ensure_user_phone_column()
     db = next(get_db())
     try:
         admin_email = os.getenv("MAASAATHI_INITIAL_ADMIN_EMAIL")
@@ -120,9 +124,7 @@ def capabilities():
 
 
 @app.get("/api/auth/me")
-def me(user: User = Depends(require_user)):
-    if user.account_type == AccountType.staff and user.staff_status != StaffStatus.approved:
-        raise HTTPException(status_code=403, detail="Staff account approval is required")
+def me(user: User = Depends(require_session_user)):
     return auth_user(user)
 
 
@@ -136,21 +138,52 @@ def staff_login(payload: StaffLoginInput, response: Response, db: Session = Depe
     if user.staff_status in {StaffStatus.suspended, StaffStatus.revoked}:
         raise HTTPException(status_code=403, detail="Staff account is not active")
 
-    token = create_session_token(user.id)
-    response.set_cookie(
-        COOKIE_NAME,
-        token,
-        max_age=SESSION_DAYS * 24 * 60 * 60,
-        httponly=True,
-        samesite="lax",
-        secure=os.getenv("MAASAATHI_COOKIE_SECURE", "false").lower() == "true",
+    set_session_cookie(response, user.id, payload.remember_me)
+    return {"signed_in": True}
+
+
+@app.post("/api/auth/register", status_code=status.HTTP_201_CREATED)
+def register_mother(payload: MotherRegistrationInput, db: Session = Depends(get_db)):
+    if db.scalar(select(User).where(User.email == payload.email)):
+        raise HTTPException(status_code=409, detail="An account with this email already exists")
+    user = User(
+        email=payload.email,
+        name=payload.name,
+        phone=payload.phone,
+        password_hash=hash_password(payload.password),
+        account_type=AccountType.mother,
+        role="mother",
     )
+    db.add(user)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="An account with this email already exists")
+    return {"registered": True}
+
+
+@app.post("/api/auth/login")
+def login(payload: LoginInput, response: Response, db: Session = Depends(get_db)):
+    user = db.scalar(select(User).where(User.email == payload.email))
+    if not user or not user.password_hash or not verify_password(payload.password, user.password_hash):
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+    if user.account_type == AccountType.staff:
+        if user.staff_status in {StaffStatus.suspended, StaffStatus.revoked}:
+            raise HTTPException(status_code=403, detail="Staff account is not active")
+    set_session_cookie(response, user.id, payload.remember_me)
     return {"signed_in": True}
 
 
 @app.post("/api/auth/logout")
 def logout(response: Response):
-    response.delete_cookie(COOKIE_NAME, httponly=True, samesite="lax")
+    response.delete_cookie(
+        COOKIE_NAME,
+        httponly=True,
+        samesite="lax",
+        secure=os.getenv("MAASAATHI_COOKIE_SECURE", "false").lower() == "true",
+        path="/",
+    )
     return {"signed_out": True}
 
 

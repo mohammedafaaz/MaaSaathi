@@ -55,6 +55,7 @@ class User(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uuid_string)
     email: Mapped[str] = mapped_column(String(254), unique=True, index=True)
     name: Mapped[str] = mapped_column(String(120))
+    phone: Mapped[str | None] = mapped_column(String(20), nullable=True)
     password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
     account_type: Mapped[AccountType] = mapped_column(Enum(AccountType), nullable=False)
     role: Mapped[str] = mapped_column(String(32), nullable=False)

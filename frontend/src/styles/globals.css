@@ -396,6 +396,16 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .signin-card > p { margin: 10px 0 24px; color: var(--muted); font-size: 14px; }
 .signin-card__divider { display: flex; align-items: center; gap: 12px; margin: 24px 0 18px; color: var(--muted); font-size: 12px; font-weight: 700; }
 .signin-card__divider::before, .signin-card__divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.auth-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 480px); gap: 48px; align-items: start; }
+.auth-card { width: 100%; }
+.auth-switch { margin: 20px 0 0 !important; color: var(--muted); font-size: 13px !important; }
+.auth-switch a { color: var(--berry-dark); font-weight: 800; }
+.auth-password { position: relative; }
+.auth-password .field input { padding-right: 48px; }
+.auth-password__toggle { position: absolute; right: 8px; bottom: 7px; width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 9px; color: var(--muted); background: transparent; cursor: pointer; }
+.auth-password__toggle:hover { color: var(--berry-dark); background: var(--rose-wash); }
+.auth-password__toggle:focus-visible { outline: 2px solid var(--berry); outline-offset: 2px; }
+.auth-errors { margin: 0; padding-left: 20px; }
 
 @media (max-width: 1040px) {
   .public-nav__links { gap: 16px; }
@@ -405,6 +415,7 @@ button:disabled { cursor: not-allowed; opacity: .58; }
   .mother-hero { min-height: 480px; }
   .workspace__body { gap: 32px; }
   .home-actions { grid-template-columns: repeat(2, 1fr); }
+  .auth-layout { grid-template-columns: minmax(0, 1fr) minmax(300px, 440px); gap: 28px; }
 }
 
 @media (max-width: 800px) {
@@ -489,6 +500,7 @@ button:disabled { cursor: not-allowed; opacity: .58; }
   .inner-public { padding-top: 20px; }
   .inner-public__copy h1 { font-size: 46px; }
   .signin-card { padding: 22px; }
+  .auth-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .workspace__logout { min-width: 38px; width: 38px; padding: 0; }
   .workspace__logout span { display: none; }
 }

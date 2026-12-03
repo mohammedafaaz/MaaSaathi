@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Baby, BookOpen, BriefcaseBusiness, Check, HeartHandshake, HeartPulse, Languages, LifeBuoy, LockKeyhole, MessageCircleHeart, ShieldCheck, Sparkles, Upload, UserRound, UsersRound } from 'lucide-react';
+import { Baby, BookOpen, BriefcaseBusiness, Check, Eye, EyeOff, HeartHandshake, HeartPulse, Languages, LifeBuoy, LockKeyhole, MessageCircleHeart, ShieldCheck, Sparkles, Upload, UserRound, UsersRound } from 'lucide-react';
 import { PublicShell, PageTop, useNavigate } from '../components/Shells';
 import { Eyebrow } from '../components/Brand';
 import { MotherHero } from '../components/MotherHero';
@@ -10,16 +10,17 @@ import { useI18n } from '../i18n';
 import { ServiceError, services } from '../integrations/api/services';
 import { useAuth } from '../components/AuthContext';
 import { homeFor, publicStaffLinksVisible } from '../lib/access';
+import { isValidEmail, normalizePhone, validateMotherRegistration } from '../lib/auth-validation';
 
 export function LandingPage() {
   const { t, text, language } = useI18n();
   const { user, loading } = useAuth();
   const showStaffLinks = publicStaffLinksVisible(user, loading);
   return <PublicShell><main className="maasaathi-landing">
-    <section className="hero"><span className="maasaathi-landing__watermark" aria-hidden="true">MAASAATHI</span><div className="container hero__grid"><Reveal className="hero__copy-reveal"><div className="hero__copy"><Eyebrow>{t('brandTag')}</Eyebrow><h1 className="display">{language === 'en' ? <>Care that stays after <span className="hero__script">childbirth.</span></> : text('Care that stays after childbirth.', 'ಹೆರಿಗೆಯ ನಂತರವೂ ಉಳಿಯುವ ಆರೈಕೆ.')}</h1><p>{text('A gentle voice, your recovery story, and human support when you need it.', 'ಮೃದುವಾದ ಧ್ವನಿ, ನಿಮ್ಮ ಚೇತರಿಕೆಯ ಕಥೆ ಮತ್ತು ಅಗತ್ಯವಿದ್ದಾಗ ಮಾನವ ಬೆಂಬಲ.')}</p><div className="hero__actions"><LinkButton href="/mother/register" variant="primary">{t('getSupport')}</LinkButton><LinkButton href="/how-it-works" variant="secondary">{t('seeHow')}</LinkButton></div></div></Reveal><MotherHero /></div></section><button className="intro-replay" type="button" onClick={() => window.dispatchEvent(new Event('maasaathi:replay-intro'))}>{t('replayIntro')}</button>
+    <section className="hero"><span className="maasaathi-landing__watermark" aria-hidden="true">MAASAATHI</span><div className="container hero__grid"><Reveal className="hero__copy-reveal"><div className="hero__copy"><Eyebrow>{t('brandTag')}</Eyebrow><h1 className="display">{language === 'en' ? <>Care that stays after <span className="hero__script">childbirth.</span></> : text('Care that stays after childbirth.', 'ಹೆರಿಗೆಯ ನಂತರವೂ ಉಳಿಯುವ ಆರೈಕೆ.')}</h1><p>{text('A gentle voice, your recovery story, and human support when you need it.', 'ಮೃದುವಾದ ಧ್ವನಿ, ನಿಮ್ಮ ಚೇತರಿಕೆಯ ಕಥೆ ಮತ್ತು ಅಗತ್ಯವಿದ್ದಾಗ ಮಾನವ ಬೆಂಬಲ.')}</p><div className="hero__actions"><LinkButton href="/sign-up" variant="primary">{t('getSupport')}</LinkButton><LinkButton href="/how-it-works" variant="secondary">{t('seeHow')}</LinkButton></div></div></Reveal><MotherHero /></div></section><button className="intro-replay" type="button" onClick={() => window.dispatchEvent(new Event('maasaathi:replay-intro'))}>{t('replayIntro')}</button>
     <CareJourney />
     <section className="public-section public-section--tight"><div className="container"><SectionHeading title={text('Your story can start small.', 'ನಿಮ್ಮ ಕಥೆ ಚಿಕ್ಕದಾಗಿ ಆರಂಭವಾಗಬಹುದು.')} description={text('No big dashboard. Just the next useful step, held with care.', 'ದೊಡ್ಡ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಅಲ್ಲ. ಆರೈಕೆಯೊಂದಿಗೆ ಹಿಡಿದಿಡುವ ಮುಂದಿನ ಉಪಯುಕ್ತ ಹೆಜ್ಜೆ.')}/><Reveal><div className="feature-grid"><FeatureCard index="01" icon={<Upload size={21} />} title={text('Add your story', 'ನಿಮ್ಮ ಕಥೆ ಸೇರಿಸಿ')} description={text('Add an optional discharge report when it feels right.', 'ಸರಿಯೆನಿಸಿದಾಗ ಐಚ್ಛಿಕ ಡಿಸ್ಚಾರ್ಜ್ ವರದಿ ಸೇರಿಸಿ.')}/><FeatureCard index="02" icon={<MessageCircleHeart size={21} />} title={text('Talk freely', 'ಮುಕ್ತವಾಗಿ ಮಾತನಾಡಿ')} description={text('A calm English or Kannada voice companion, when connected.', 'ಸಂಪರ್ಕಗೊಂಡಾಗ ಶಾಂತ English ಅಥವಾ ಕನ್ನಡ ಧ್ವನಿ ಸಂಗಾತಿ.')}/><FeatureCard index="03" icon={<HeartHandshake size={21} />} title={text('Get the right help', 'ಸರಿಯಾದ ಬೆಂಬಲ ಪಡೆಯಿರಿ')} description={text('Pause for human review when AI support is not enough.', 'AI ಬೆಂಬಲ ಸಾಕಾಗದಾಗ ಮಾನವ ಪರಿಶೀಲನೆಗೆ ನಿಲ್ಲಿ.')}/></div></Reveal></div></section>
-    <section className="public-section"><div className="container"><SectionHeading eyebrow={text('Find your space', 'ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಆರಿಸಿ')} title={text('One companion. Different ways in.', 'ಒಬ್ಬ ಸಂಗಾತಿ. ಒಳಬರುವ ಹಲವು ದಾರಿಗಳು.')}/><Reveal><div className="role-grid"><RoleCard href="/mother/register" icon={<UserRound size={23} />} title={t('forMothers')} description={text('A calm starting point for postpartum support.', 'ಹೆರಿಗೆಯ ನಂತರದ ಬೆಂಬಲಕ್ಕೆ ಶಾಂತ ಆರಂಭ.')} tone="lavender" />{showStaffLinks && <><RoleCard href="/worker" icon={<UsersRound size={23} />} title={t('forWorkers')} description={text('Help a mother enrol with clear consent.', 'ಸ್ಪಷ್ಟ ಸಮ್ಮತಿಯೊಂದಿಗೆ ತಾಯಿಗೆ ನೋಂದಣಿಯಲ್ಲಿ ಸಹಾಯ ಮಾಡಿ.')} tone="sage" /><RoleCard href="/care-team/apply" icon={<BriefcaseBusiness size={23} />} title={t('joinCare')} description={text('Apply to support referrals after review.', 'ಪರಿಶೀಲನೆಯ ನಂತರ ರೆಫರಲ್ ಬೆಂಬಲಿಸಲು ಅರ್ಜಿ ಹಾಕಿ.')} tone="peach" /></>}</div></Reveal></div></section>
+    <section className="public-section"><div className="container"><SectionHeading eyebrow={text('Find your space', 'ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಆರಿಸಿ')} title={text('One companion. Different ways in.', 'ಒಬ್ಬ ಸಂಗಾತಿ. ಒಳಬರುವ ಹಲವು ದಾರಿಗಳು.')}/><Reveal><div className="role-grid"><RoleCard href="/sign-up" icon={<UserRound size={23} />} title={t('forMothers')} description={text('A calm starting point for postpartum support.', 'ಹೆರಿಗೆಯ ನಂತರದ ಬೆಂಬಲಕ್ಕೆ ಶಾಂತ ಆರಂಭ.')} tone="lavender" />{showStaffLinks && <><RoleCard href="/worker" icon={<UsersRound size={23} />} title={t('forWorkers')} description={text('Help a mother enrol with clear consent.', 'ಸ್ಪಷ್ಟ ಸಮ್ಮತಿಯೊಂದಿಗೆ ತಾಯಿಗೆ ನೋಂದಣಿಯಲ್ಲಿ ಸಹಾಯ ಮಾಡಿ.')} tone="sage" /><RoleCard href="/care-team/apply" icon={<BriefcaseBusiness size={23} />} title={t('joinCare')} description={text('Apply to support referrals after review.', 'ಪರಿಶೀಲನೆಯ ನಂತರ ರೆಫರಲ್ ಬೆಂಬಲಿಸಲು ಅರ್ಜಿ ಹಾಕಿ.')} tone="peach" /></>}</div></Reveal></div></section>
     <section className="public-section" id="privacy"><div className="container"><PrivacyStrip /></div></section>
   </main></PublicShell>;
 }
@@ -30,7 +31,69 @@ function RoleCard({ href, icon, title, description, tone = 'white' }: { href: st
 
 export function HowItWorksPage() {
   const { text } = useI18n();
-  return <PublicShell><main className="inner-public"><div className="container inner-public__grid"><div className="inner-public__copy"><Eyebrow>{text('A clear beginning', 'ಸ್ಪಷ್ಟ ಆರಂಭ')}</Eyebrow><h1 className="display">{text('Support that knows when to listen.', 'ಯಾವಾಗ ಕೇಳಬೇಕು ಎಂದು ತಿಳಿದಿರುವ ಬೆಂಬಲ.')}</h1><p>{text('MaaSaathi keeps postpartum support simple: a story when you choose, a conversation when connected, and a human path when needed.', 'MaaSaathi ಸರಳವಾಗಿರುತ್ತದೆ: ನೀವು ಬಯಸಿದಾಗ ಕಥೆ, ಸಂಪರ್ಕಗೊಂಡಾಗ ಸಂಭಾಷಣೆ, ಅಗತ್ಯವಿದ್ದಾಗ ಮಾನವ ಸಹಾಯ.')}</p><div className="story-stack"><div className="story-row"><span className="story-row__number">01</span><div><h3>{text('Start with what is comfortable', 'ಆರಾಮವಾಗಿರುವುದರಿಂದ ಆರಂಭಿಸಿ')}</h3><p>{text('Register with only the details needed to shape a safe first step.', 'ಸುರಕ್ಷಿತ ಮೊದಲ ಹೆಜ್ಜೆಗೆ ಬೇಕಾದ ವಿವರಗಳಿಂದ ಮಾತ್ರ ನೋಂದಾಯಿಸಿ.')}</p></div></div><div className="story-row"><span className="story-row__number">02</span><div><h3>{text('Keep your story yours', 'ನಿಮ್ಮ ಕಥೆ ನಿಮ್ಮದೇ')}</h3><p>{text('Reports are optional. Sharing choices are separate and visible.', 'ವರದಿಗಳು ಐಚ್ಛಿಕ. ಹಂಚಿಕೆಯ ಆಯ್ಕೆಗಳು ಪ್ರತ್ಯೇಕವಾಗಿ ಕಾಣುತ್ತವೆ.')}</p></div></div><div className="story-row"><span className="story-row__number">03</span><div><h3>{text('Move to human support', 'ಮಾನವ ಬೆಂಬಲದತ್ತ ಸಾಗಿರಿ')}</h3><p>{text('When the connected AI cannot help enough, a review path can begin.', 'ಸಂಪರ್ಕಗೊಂಡ AI ಸಾಕಷ್ಟು ಸಹಾಯ ಮಾಡದಾಗ ಪರಿಶೀಲನಾ ದಾರಿ ಆರಂಭವಾಗಬಹುದು.')}</p></div></div></div><LinkButton href="/mother/register" variant="primary">{text('Begin gently', 'ಮೃದುವಾಗಿ ಆರಂಭಿಸಿ')}</LinkButton></div><aside className="side-note"><Sparkles size={22} color="var(--berry)" /><h2>{text('Built around trust.', 'ನಂಬಿಕೆಯನ್ನು ಸುತ್ತುವರಿದು ನಿರ್ಮಿಸಲಾಗಿದೆ.')}</h2><p>{text('MaaSaathi is not a diagnosis service, emergency line, or replacement for professional care.', 'MaaSaathi ರೋಗನಿರ್ಣಯ ಸೇವೆ, ತುರ್ತು ಲೈನ್ ಅಥವಾ ವೃತ್ತಿಪರ ಆರೈಕೆಯ ಬದಲಾವಣೆ ಅಲ್ಲ.')}</p></aside></div></main></PublicShell>;
+  return <PublicShell><main className="inner-public"><div className="container inner-public__grid"><div className="inner-public__copy"><Eyebrow>{text('A clear beginning', 'ಸ್ಪಷ್ಟ ಆರಂಭ')}</Eyebrow><h1 className="display">{text('Support that knows when to listen.', 'ಯಾವಾಗ ಕೇಳಬೇಕು ಎಂದು ತಿಳಿದಿರುವ ಬೆಂಬಲ.')}</h1><p>{text('MaaSaathi keeps postpartum support simple: a story when you choose, a conversation when connected, and a human path when needed.', 'MaaSaathi ಸರಳವಾಗಿರುತ್ತದೆ: ನೀವು ಬಯಸಿದಾಗ ಕಥೆ, ಸಂಪರ್ಕಗೊಂಡಾಗ ಸಂಭಾಷಣೆ, ಅಗತ್ಯವಿದ್ದಾಗ ಮಾನವ ಸಹಾಯ.')}</p><div className="story-stack"><div className="story-row"><span className="story-row__number">01</span><div><h3>{text('Start with what is comfortable', 'ಆರಾಮವಾಗಿರುವುದರಿಂದ ಆರಂಭಿಸಿ')}</h3><p>{text('Register with only the details needed to shape a safe first step.', 'ಸುರಕ್ಷಿತ ಮೊದಲ ಹೆಜ್ಜೆಗೆ ಬೇಕಾದ ವಿವರಗಳಿಂದ ಮಾತ್ರ ನೋಂದಾಯಿಸಿ.')}</p></div></div><div className="story-row"><span className="story-row__number">02</span><div><h3>{text('Keep your story yours', 'ನಿಮ್ಮ ಕಥೆ ನಿಮ್ಮದೇ')}</h3><p>{text('Reports are optional. Sharing choices are separate and visible.', 'ವರದಿಗಳು ಐಚ್ಛಿಕ. ಹಂಚಿಕೆಯ ಆಯ್ಕೆಗಳು ಪ್ರತ್ಯೇಕವಾಗಿರುತ್ತವೆ.')}</p></div></div><div className="story-row"><span className="story-row__number">03</span><div><h3>{text('Move to human support', 'ಮಾನವ ಬೆಂಬಲದತ್ತ ಸಾಗಿರಿ')}</h3><p>{text('When the connected AI cannot help enough, a review path can begin.', 'ಸಂಪರ್ಕಗೊಂಡ AI ಸಾಕಷ್ಟು ಸಹಾಯ ಮಾಡದಾಗ ಪರಿಶೀಲನಾ ದಾರಿ ಆರಂಭವಾಗಬಹುದು.')}</p></div></div></div><LinkButton href="/sign-up" variant="primary">{text('Begin gently', 'ಮೃದುವಾಗಿ ಆರಂಭಿಸಿ')}</LinkButton></div><aside className="side-note"><Sparkles size={22} color="var(--berry)" /><h2>{text('Built around trust.', 'ನಂಬಿಕೆಯನ್ನು ಸುತ್ತುವರಿದು ನಿರ್ಮಿಸಲಾಗಿದೆ.')}</h2><p>{text('MaaSaathi is not a diagnosis service, emergency line, or replacement for professional care.', 'MaaSaathi ರೋಗನಿರ್ಣಯ ಸೇವೆ, ತುರ್ತು ಲೈನ್ ಅಥವಾ ವೃತ್ತಿಪರ ಆರೈಕೆಯ ಬದಲಾವಣೆ ಅಲ್ಲ.')}</p></aside></div></main></PublicShell>;
+}
+
+export function MotherSignUpPage() {
+  const { text } = useI18n();
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [errors, setErrors] = useState<string[]>([]);
+  const [error, setError] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const validationErrors = validateMotherRegistration({ name, email, phone, password, confirmPassword });
+    setErrors(validationErrors.map(message => translateAuthValidation(message, text)));
+    setError('');
+    if (validationErrors.length) return;
+    setBusy(true);
+    try {
+      await services.registerMother({ name: name.trim(), email: email.trim().toLowerCase(), phone: normalizePhone(phone), password });
+      setPassword('');
+      setConfirmPassword('');
+      setSubmitted(true);
+    } catch (e) {
+      setError(e instanceof ServiceError && e.status === 409
+        ? text('This email is already registered. Sign in instead.', 'ಈ ಇಮೇಲ್ ಈಗಾಗಲೇ ನೋಂದಾಯಿಸಲಾಗಿದೆ. ಬದಲಾಗಿ ಸೈನ್ ಇನ್ ಮಾಡಿ.')
+        : e instanceof Error ? e.message : text('Could not create your account.', 'ನಿಮ್ಮ ಖಾತೆಯನ್ನು ರಚಿಸಲಾಗಲಿಲ್ಲ.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return <PublicShell><main className="inner-public"><div className="container auth-layout">
+    <div className="inner-public__copy"><PageTop eyebrow={text('A gentle beginning', 'ಮೃದುವಾದ ಆರಂಭ')} title={text('Create your MaaSaathi account.', 'ನಿಮ್ಮ MaaSaathi ಖಾತೆಯನ್ನು ರಚಿಸಿ.')} description={text('Start with a secure mother account. Staff access is only available after the JoinCare application and approval process.', 'ಸುರಕ್ಷಿತ ತಾಯಿ ಖಾತೆಯೊಂದಿಗೆ ಪ್ರಾರಂಭಿಸಿ. JoinCare ಅರ್ಜಿ ಮತ್ತು ಅನುಮೋದನೆಯ ನಂತರ ಮಾತ್ರ ಸಿಬ್ಬಂದಿ ಪ್ರವೇಶ ಲಭ್ಯ.')}/></div>
+    <section className="signin-card auth-card" aria-labelledby="signup-heading">
+      {submitted ? <>
+        <h2 id="signup-heading">{text('Account created.', 'ಖಾತೆ ರಚಿಸಲಾಗಿದೆ.')}</h2>
+        <Notice tone="success">{text('Your account is ready. Sign in with the email and password you registered.', 'ನಿಮ್ಮ ಖಾತೆ ಸಿದ್ಧವಾಗಿದೆ. ನೋಂದಾಯಿಸಿದ ಇಮೇಲ್ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್‌ನಿಂದ ಸೈನ್ ಇನ್ ಮಾಡಿ.')}</Notice>
+        <a className="button button--primary button--wide" href="/sign-in">{text('Continue to sign in', 'ಸೈನ್ ಇನ್ ಮುಂದುವರಿಸಿ')}</a>
+      </> : <>
+        <h2 id="signup-heading">{text('Sign up', 'ನೋಂದಣಿ')}</h2>
+        <p>{text('Mother accounts only. Health professionals should apply through JoinCare.', 'ತಾಯಿಯ ಖಾತೆಗಳು ಮಾತ್ರ. ಆರೋಗ್ಯ ವೃತ್ತಿಪರರು JoinCare ಮೂಲಕ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ.')}</p>
+        <form className="form-grid" onSubmit={event => void submit(event)} noValidate>
+          <Field label={text('Full name', 'ಪೂರ್ಣ ಹೆಸರು')} autoComplete="name" maxLength={120} value={name} onChange={event => setName(event.target.value)} required />
+          <Field label={text('Email address', 'ಇಮೇಲ್ ವಿಳಾಸ')} type="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" maxLength={254} value={email} onChange={event => setEmail(event.target.value)} required />
+          <Field label={text('Phone number', 'ಫೋನ್ ಸಂಖ್ಯೆ')} type="tel" inputMode="tel" autoComplete="tel" maxLength={20} value={phone} onChange={event => setPhone(event.target.value)} required />
+          <PasswordField label={text('Password', 'ಪಾಸ್‌ವರ್ಡ್')} value={password} onChange={setPassword} visible={showPassword} onToggle={() => setShowPassword(current => !current)} autoComplete="new-password" />
+          <p className="field__hint">{text('At least 10 characters with uppercase, lowercase, a number, and a symbol.', 'ಕನಿಷ್ಠ 10 ಅಕ್ಷರಗಳು; ದೊಡ್ಡಕ್ಷರ, ಸಣ್ಣಕ್ಷರ, ಸಂಖ್ಯೆ ಮತ್ತು ಚಿಹ್ನೆ ಸೇರಿರಲಿ.')}</p>
+          <PasswordField label={text('Confirm password', 'ಪಾಸ್‌ವರ್ಡ್ ದೃಢಪಡಿಸಿ')} value={confirmPassword} onChange={setConfirmPassword} visible={showConfirmPassword} onToggle={() => setShowConfirmPassword(current => !current)} autoComplete="new-password" />
+          {errors.length > 0 && <ul className="field__error auth-errors" role="alert">{errors.map(message => <li key={message}>{message}</li>)}</ul>}
+          {error && <Notice tone="danger">{error}</Notice>}
+          <Button type="submit" disabled={busy}>{busy ? text('Creating account…', 'ಖಾತೆ ರಚಿಸಲಾಗುತ್ತಿದೆ…') : text('Create account', 'ಖಾತೆ ರಚಿಸಿ')}</Button>
+        </form>
+        <p className="auth-switch">{text('Already have an account?', 'ಈಗಾಗಲೇ ಖಾತೆ ಇದೆಯೇ?')} <a href="/sign-in">{text('Sign in', 'ಸೈನ್ ಇನ್')}</a></p>
+      </>}
+    </section>
+  </div></main></PublicShell>;
 }
 
 export function RegisterPage() {
@@ -97,7 +160,7 @@ export function RegisterPage() {
     return <PublicShell><main className="inner-public"><div className="container">Checking your existing profile…</div></main></PublicShell>;
   }
   return <PublicShell><main className="inner-public"><div className="container"><div className="inner-public__grid">
-    <div className="inner-public__copy"><PageTop eyebrow={text('Mother space', 'ತಾಯಿಯ ಸ್ಥಳ')} title={text('Begin with what feels safe.', 'ಸುರಕ್ಷಿತವೆನಿಸುವುದರಿಂದ ಆರಂಭಿಸಿ.')} description={text('A short first step. Reports can wait, and sharing choices stay separate.', 'ಚಿಕ್ಕ ಮೊದಲ ಹೆಜ್ಜೆ. ವರದಿಗಳು ಕಾಯಬಹುದು, ಹಂಚಿಕೆಯ ಆಯ್ಕೆಗಳು ಪ್ರತ್ಯೇಕವಾಗಿರುತ್ತವೆ.')} /><div className="card card--wash"><Notice>{text('Each consent choice is separate and can be changed later.', 'ಪ್ರತಿ ಅನುಮತಿಯನ್ನು ನಂತರ ಬದಲಿಸಬಹುದು.')}</Notice><p className="muted" style={{ fontSize: 13, marginBottom: 0 }}>{text('MaaSaathi is a support tool, not a medical or emergency service. No telephone contact is made.', 'ಈ ಸ್ಥಳೀಯ ಡೆಮೊಗೆ Google sign-in ಬಳಸಲಾಗುತ್ತದೆ; ಇದು ಸುರಕ್ಷಿತ ಆರೋಗ್ಯ ಸೇವೆಯಲ್ಲ. ದೂರವಾಣಿ ಕರೆ ಮಾಡುವುದಿಲ್ಲ.')}</p></div></div>
+    <div className="inner-public__copy"><PageTop eyebrow={text('Mother space', 'ತಾಯಿಯ ಸ್ಥಳ')} title={text('Begin with what feels safe.', 'ಸುರಕ್ಷಿತವೆನಿಸುವುದರಿಂದ ಆರಂಭಿಸಿ.')} description={text('A short first step. Reports can wait, and sharing choices stay separate.', 'ಚಿಕ್ಕ ಮೊದಲ ಹೆಜ್ಜೆ. ವರದಿಗಳು ಕಾಯಬಹುದು, ಹಂಚಿಕೆಯ ಆಯ್ಕೆಗಳು ಪ್ರತ್ಯೇಕವಾಗಿರುತ್ತವೆ.')} /><div className="card card--wash"><Notice>{text('Each consent choice is separate and can be changed later.', 'ಪ್ರತಿ ಅನುಮತಿಯನ್ನು ನಂತರ ಬದಲಿಸಬಹುದು.')}</Notice>    <p className="muted" style={{ fontSize: 13, marginBottom: 0 }}>{text('MaaSaathi is a support tool, not a medical or emergency service. No telephone contact is made.', 'MaaSaathi ಬೆಂಬಲ ಸಾಧನ; ವೈದ್ಯಕೀಯ ಅಥವಾ ತುರ್ತು ಸೇವೆಯಲ್ಲ. ಫೋನ್ ಸಂಪರ್ಕ ಮಾಡಲಾಗುವುದಿಲ್ಲ.')}</p></div></div>
     <form className="card form-card" onSubmit={onSubmit} noValidate><div className="form-grid">
       <div className="form-section"><h2 className="form-section__title">{text('A little context', 'ಸ್ವಲ್ಪ ಹಿನ್ನೆಲೆ')}</h2>
         <Field label={text('Your name', 'ನಿಮ್ಮ ಹೆಸರು')} type="text" autoComplete="name" maxLength={120} value={name} onChange={e => setName(e.target.value)} hint={text('Used as your preferred reference in your profile.', 'ನಿಮ್ಮ ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿ ಉಲ್ಲೇಖಕ್ಕೆ ಬಳಸಲಾಗುತ್ತದೆ.')} required />
@@ -122,10 +185,9 @@ export function SignInPage() {
   if (loading) return <PublicShell><main className="inner-public"><div className="container">Checking your sign-in…</div></main></PublicShell>;
   return <PublicShell><main className="inner-public"><div className="container"><div className="signin-card">
     <h2>{text('Welcome back.', 'ಮತ್ತೆ ಸ್ವಾಗತ.')}</h2>
-    <p>{text('Mothers can continue with Google. Care-team members can sign in with their staff credentials.', 'ತಾಯಂದಿರು Google ಮೂಲಕ ಮುಂದುವರಿಯಬಹುದು. ಆರೈಕೆ ತಂಡದ ಸದಸ್ಯರು ಸಿಬ್ಬಂದಿ ವಿವರಗಳಿಂದ ಸೈನ್ ಇನ್ ಮಾಡಬಹುದು.')}</p>
-    <a className="button button--primary button--wide" href="/api/auth/google/start">{text('Continue with Google', 'Google ಮೂಲಕ ಮುಂದುವರಿಸಿ')}</a>
-    <div className="signin-card__divider" aria-hidden="true"><span>{text('Care team', 'ಆರೈಕೆ ತಂಡ')}</span></div>
-    <CareTeamLoginForm />
+    <p>{text('Sign in securely with your email and password.', 'ನಿಮ್ಮ ಇಮೇಲ್ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್‌ನಿಂದ ಸುರಕ್ಷಿತವಾಗಿ ಸೈನ್ ಇನ್ ಮಾಡಿ.')}</p>
+    <EmailSignInForm />
+    <p className="auth-switch">{text('New to MaaSaathi?', 'MaaSaathi ಗೆ ಹೊಸಬರೇ?')} <a href="/sign-up">{text('Create a mother account', 'ತಾಯಿ ಖಾತೆ ರಚಿಸಿ')}</a></p>
   </div></div></main></PublicShell>;
 }
 
@@ -222,36 +284,72 @@ export function CareApplyPage({ initialCredentialsOpen = false }: { initialCrede
 }
 
 function CareTeamLoginForm() {
+  return <EmailSignInForm careTeam />;
+}
+
+function EmailSignInForm({ careTeam = false }: { careTeam?: boolean }) {
   const { text } = useI18n();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!email.trim() || !password) {
-      setError(text('Enter your work email and password.', 'ನಿಮ್ಮ ಕೆಲಸದ ಇಮೇಲ್ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ.'));
+    if (!isValidEmail(email) || !password) {
+      setError(text('Enter a valid email address and password.', 'ಸರಿಯಾದ ಇಮೇಲ್ ವಿಳಾಸ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ.'));
       return;
     }
     setError('');
     setBusy(true);
     try {
-      await services.staffLogin(email.trim(), password);
+      await services.login(email.trim().toLowerCase(), password, rememberMe);
       const user = await services.me();
       window.location.assign(homeFor(user));
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Unable to sign in.');
+      setError(e instanceof ServiceError && e.status === 401
+        ? text('The email or password is incorrect.', 'ಇಮೇಲ್ ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ತಪ್ಪಾಗಿದೆ.')
+        : e instanceof ServiceError && e.status === 403
+          ? text('Staff access requires administrator approval.', 'ಸಿಬ್ಬಂದಿ ಪ್ರವೇಶಕ್ಕೆ ನಿರ್ವಾಹಕರ ಅನುಮೋದನೆ ಅಗತ್ಯ.')
+          : e instanceof Error ? e.message : text('Unable to sign in.', 'ಸೈನ್ ಇನ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.'));
     } finally {
       setBusy(false);
     }
   };
-  return <form id="care-team-sign-in" className="form-grid" onSubmit={e => void submit(e)}>
-    <h2>{text('Care-team sign in', 'ಆರೈಕೆ ತಂಡದ ಸೈನ್ ಇನ್')}</h2>
-    <Field label={text('Work email', 'ಕೆಲಸದ ಇಮೇಲ್')} type="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" maxLength={254} value={email} onChange={e => setEmail(e.target.value)} required />
-    <Field label={text('Password', 'ಪಾಸ್‌ವರ್ಡ್')} type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required />
+  return <form id={careTeam ? 'care-team-sign-in' : undefined} className="form-grid" onSubmit={e => void submit(e)} noValidate>
+    {careTeam && <h2>{text('Care-team sign in', 'ಆರೈಕೆ ತಂಡದ ಸೈನ್ ಇನ್')}</h2>}
+    <Field label={text('Email address', 'ಇಮೇಲ್ ವಿಳಾಸ')} type="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" maxLength={254} value={email} onChange={e => setEmail(e.target.value)} required />
+    <PasswordField label={text('Password', 'ಪಾಸ್‌ವರ್ಡ್')} value={password} onChange={setPassword} visible={showPassword} onToggle={() => setShowPassword(current => !current)} autoComplete="current-password" />
+    <Checkbox label={text('Remember me', 'ನನ್ನನ್ನು ನೆನಪಿಡಿ')} description={text('Keep you signed in across browser restarts until the session expires.', 'ಅಧಿವೇಶನ ಮುಕ್ತಾಯವಾಗುವವರೆಗೆ ಬ್ರೌಸರ್ ಮರುಪ್ರಾರಂಭಿಸಿದರೂ ಸೈನ್ ಇನ್ ಉಳಿಸಿ.')} checked={rememberMe} onChange={setRememberMe} />
     {error && <Notice tone="danger">{error}</Notice>}
-    <Button type="submit" disabled={busy || !email.trim() || !password}>{busy ? text('Signing in…', 'ಸೈನ್ ಇನ್ ಆಗುತ್ತಿದೆ…') : text('Sign in to care team', 'ಆರೈಕೆ ತಂಡಕ್ಕೆ ಸೈನ್ ಇನ್')}</Button>
+    <Button type="submit" disabled={busy || !email.trim() || !password}>{busy ? text('Signing in…', 'ಸೈನ್ ಇನ್ ಆಗುತ್ತಿದೆ…') : text('Sign in', 'ಸೈನ್ ಇನ್')}</Button>
   </form>;
+}
+
+function PasswordField({ label, value, onChange, visible, onToggle, autoComplete }: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  visible: boolean;
+  onToggle: () => void;
+  autoComplete: 'new-password' | 'current-password';
+}) {
+  const { text } = useI18n();
+  return <div className="auth-password">
+    <Field label={label} type={visible ? 'text' : 'password'} autoComplete={autoComplete} value={value} onChange={event => onChange(event.target.value)} required />
+    <button className="auth-password__toggle" type="button" onClick={onToggle} aria-label={visible ? text('Hide password', 'ಪಾಸ್‌ವರ್ಡ್ ಮರೆಮಾಡಿ') : text('Show password', 'ಪಾಸ್‌ವರ್ಡ್ ತೋರಿಸಿ')} aria-pressed={visible}>
+      {visible ? <EyeOff size={17} /> : <Eye size={17} />}
+    </button>
+  </div>;
+}
+
+function translateAuthValidation(message: string, text: (english: string, kannada: string) => string): string {
+  if (message.includes('full name')) return text('Enter your full name.', 'ನಿಮ್ಮ ಪೂರ್ಣ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.');
+  if (message.includes('email')) return text('Enter a valid email address.', 'ಸರಿಯಾದ ಇಮೇಲ್ ವಿಳಾಸ ನಮೂದಿಸಿ.');
+  if (message.includes('phone')) return text('Enter a valid phone number.', 'ಸರಿಯಾದ ಫೋನ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.');
+  if (message.includes('10 characters')) return text('Use at least 10 characters with uppercase, lowercase, a number, and a symbol.', 'ಕನಿಷ್ಠ 10 ಅಕ್ಷರಗಳು; ದೊಡ್ಡಕ್ಷರ, ಸಣ್ಣಕ್ಷರ, ಸಂಖ್ಯೆ ಮತ್ತು ಚಿಹ್ನೆ ಸೇರಿರಲಿ.');
+  return text('Passwords do not match.', 'ಪಾಸ್‌ವರ್ಡ್‌ಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.');
 }
 
 function ArrowForwardIcon() { return <span aria-hidden="true">↗</span>; }

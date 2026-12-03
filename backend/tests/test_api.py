@@ -56,6 +56,115 @@ def test_invalid_staff_login(client):
     assert response.status_code == 401
 
 
+def test_mother_registration_login_remember_me_and_logout(client):
+    from app.auth import SESSION_DAYS
+    from app.database import SessionLocal
+    from app.models import User
+
+    payload = {
+        "name": "New Mother",
+        "email": "new-mother@maasaathi.test",
+        "phone": "+91 98765-43210",
+        "password": "MaaSaathi!2026",
+        "role": "admin",
+        "account_type": "staff",
+    }
+    registered = client.post("/api/auth/register", json=payload)
+    assert registered.status_code == 201
+    assert registered.json() == {"registered": True}
+
+    db = SessionLocal()
+    user = db.query(User).filter_by(email="new-mother@maasaathi.test").one()
+    assert user.phone == "+919876543210"
+    assert user.password_hash != payload["password"]
+    assert user.role == "mother"
+    assert user.account_type.value == "mother"
+    db.close()
+
+    duplicate = client.post("/api/auth/register", json=payload)
+    assert duplicate.status_code == 409
+    invalid = client.post("/api/auth/register", json={
+        **payload,
+        "email": "invalid@maasaathi.test",
+        "phone": "123",
+        "password": "weak",
+    })
+    assert invalid.status_code == 422
+
+    bad_login = client.post("/api/auth/login", json={
+        "email": payload["email"],
+        "password": "incorrect",
+        "remember_me": False,
+    })
+    assert bad_login.status_code == 401
+
+    session_login = client.post("/api/auth/login", json={
+        "email": payload["email"],
+        "password": payload["password"],
+        "remember_me": False,
+    })
+    session_cookie = session_login.headers["set-cookie"].lower()
+    assert session_login.status_code == 200
+    assert "httponly" in session_cookie
+    assert "samesite=lax" in session_cookie
+    assert "max-age=" not in session_cookie
+    assert client.get("/api/auth/me").json()["role"] == "mother"
+
+    assert client.post("/api/auth/logout").status_code == 200
+    assert client.get("/api/auth/me").status_code == 401
+
+    persistent_login = client.post("/api/auth/login", json={
+        "email": payload["email"],
+        "password": payload["password"],
+        "remember_me": True,
+    })
+    persistent_cookie = persistent_login.headers["set-cookie"].lower()
+    assert persistent_login.status_code == 200
+    assert f"max-age={SESSION_DAYS * 24 * 60 * 60}" in persistent_cookie
+    assert "httponly" in persistent_cookie
+    assert client.get("/api/auth/me").json()["role"] == "mother"
+    client.post("/api/auth/logout")
+
+
+def test_unapproved_staff_can_view_status_but_not_protected_routes(client):
+    from app.auth import COOKIE_NAME, hash_password
+    from app.database import SessionLocal
+    from app.models import AccountType, StaffRole, StaffStatus, User
+
+    db = SessionLocal()
+    pending = User(
+        email="pending-worker@maasaathi.test",
+        name="Pending Worker",
+        password_hash=hash_password("worker-password"),
+        account_type=AccountType.staff,
+        role="worker",
+        staff_role=StaffRole.health_worker,
+        staff_status=StaffStatus.pending_review,
+    )
+    db.add(pending)
+    db.commit()
+    db.close()
+
+    response = client.post("/api/auth/login", json={
+        "email": "pending-worker@maasaathi.test",
+        "password": "worker-password",
+        "remember_me": True,
+    })
+    assert response.status_code == 200
+    assert client.get("/api/auth/me").json()["staff_status"] == "pending_review"
+    assert client.get("/api/worker/mothers").status_code == 403
+
+    client.post("/api/auth/logout")
+    legacy_login = client.post("/api/auth/staff/login", json={
+        "email": "pending-worker@maasaathi.test",
+        "password": "worker-password",
+        "remember_me": True,
+    })
+    assert legacy_login.status_code == 200
+    assert client.get("/api/worker/mothers").status_code == 403
+    client.cookies.delete(COOKIE_NAME)
+
+
 def test_worker_mother_followup_and_authorization(client):
     staff_login(client, "worker@maasaathi.test", "worker-password")
     profile = client.post("/api/worker/mothers", json={
