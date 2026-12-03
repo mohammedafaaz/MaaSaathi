@@ -52,6 +52,15 @@ export function PublicNav() {
     ['/mother/register', t('forMothers')],
     ...(showStaffLinks ? [['/worker', t('forWorkers')], ['/care-team/apply', t('joinCare')]] : []),
   ];
+  const workspaceLabel = !user ? '' : user.account_type === 'mother'
+    ? text('Mother space', 'ತಾಯಿಯ ಸ್ಥಳ')
+    : user.staff_status !== 'approved' || user.identity_assurance_required
+      ? text('Staff status', 'ಸಿಬ್ಬಂದಿ ಸ್ಥಿತಿ')
+      : user.role === 'worker'
+        ? text('Worker workspace', 'ಕಾರ್ಯಕರ್ತರ ಸ್ಥಳ')
+        : user.role === 'admin' || user.role === 'auditor'
+          ? text('Administration', 'ಆಡಳಿತ')
+          : text('Care-team workspace', 'ಆರೈಕೆ ತಂಡದ ಸ್ಥಳ');
   const signOut = async () => {
     try {
       await services.logout();
@@ -60,7 +69,7 @@ export function PublicNav() {
       setSignOutError(error instanceof Error ? error.message : 'Sign out failed.');
     }
   };
-  return <header className="public-nav"><div className="container public-nav__inner"><a href="/" onClick={(e) => go(e, '/')}><Brand /></a><button className="icon-button public-nav__menu" aria-label={open ? t('close') : t('menu')} onClick={() => setOpen(!open)}>{open ? <X size={22} /> : <Menu size={22} />}</button><nav className={`public-nav__links ${open ? 'is-open' : ''}`} aria-label="Primary"><div className="public-nav__main">{links.map(([href, label]) => <a key={href} href={href} onClick={(e) => { setOpen(false); go(e, href); }}>{label}</a>)}</div><div className="public-nav__actions"><ModeBadge /><ThemeToggle /><div className="language-switch" aria-label={t('language')}><Globe2 size={15} /><button className={language === 'en' ? 'is-active' : ''} onClick={() => setLanguage('en')}>EN</button><span>/</span><button className={language === 'kn' ? 'is-active' : ''} onClick={() => setLanguage('kn')}>ಕನ್ನಡ</button></div>{!loading && (user ? <><a className="nav-signin" href={homeFor(user)} onClick={(e) => { setOpen(false); go(e, homeFor(user)); }}>{text('My space', 'ನನ್ನ ಸ್ಥಳ')}</a><button className="nav-signin nav-signout" type="button" onClick={() => void signOut()}>{text('Sign out', 'ಸೈನ್ ಔಟ್')}</button></> : <a className="nav-signin" href="/sign-in" onClick={(e) => { setOpen(false); go(e, '/sign-in'); }}>{t('signIn')}</a>)}</div></nav>{signOutError && <p className="field__error" role="alert">{signOutError}</p>}</div></header>;
+  return <header className="public-nav"><div className="container public-nav__inner"><a href="/" onClick={(e) => go(e, '/')}><Brand /></a><button className="icon-button public-nav__menu" aria-label={open ? t('close') : t('menu')} onClick={() => setOpen(!open)}>{open ? <X size={22} /> : <Menu size={22} />}</button><nav className={`public-nav__links ${open ? 'is-open' : ''}`} aria-label="Primary"><div className="public-nav__main">{links.map(([href, label]) => <a key={href} href={href} onClick={(e) => { setOpen(false); go(e, href); }}>{label}</a>)}</div><div className="public-nav__actions"><ModeBadge /><ThemeToggle /><div className="language-switch" aria-label={t('language')}><Globe2 size={15} /><button className={language === 'en' ? 'is-active' : ''} onClick={() => setLanguage('en')}>EN</button><span>/</span><button className={language === 'kn' ? 'is-active' : ''} onClick={() => setLanguage('kn')}>ಕನ್ನಡ</button></div>{!loading && (user ? <><a className="nav-signin" href={homeFor(user)} onClick={(e) => { setOpen(false); go(e, homeFor(user)); }}>{workspaceLabel}</a><button className="nav-signin nav-signout" type="button" onClick={() => void signOut()}>{text('Sign out', 'ಸೈನ್ ಔಟ್')}</button></> : <a className="nav-signin" href="/sign-in" onClick={(e) => { setOpen(false); go(e, '/sign-in'); }}>{t('signIn')}</a>)}</div></nav>{signOutError && <p className="field__error" role="alert">{signOutError}</p>}</div></header>;
 }
 
 export function PublicShell({ children }: { children: React.ReactNode }) {
