@@ -77,8 +77,6 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
 }
 
 const motherPrimaryLinks = [['/mother/home', 'Home'], ['/mother/talk', 'Talk'], ['/mother/recovery', 'My care'], ['/mother/support', 'Support'], ['/mother/privacy', 'Privacy']];
-const motherCareLinks = [['/mother/feel-better', 'Feel Better']];
-
 export function WorkspaceShell({ children, role = 'mother' }: { children: React.ReactNode; role?: 'mother' | 'worker' | 'care' | 'admin' }) {
   const { t, language, setLanguage, text } = useI18n();
   const { user } = useAuth();
@@ -88,6 +86,7 @@ export function WorkspaceShell({ children, role = 'mother' }: { children: React.
   const [open, setOpen] = useState(false);
   const [signOutError, setSignOutError] = useState('');
   const current = window.location.pathname;
+  const motherCareLinks = [['/mother/feel-better', t('feelBetter')], ['/mother/guide', text('Care guide', 'ಆರೈಕೆ ಮಾರ್ಗದರ್ಶಿ')]];
   const links = role === 'mother' ? motherPrimaryLinks.map(([href, label]) => [href, label === 'Home' ? t('home') : label === 'Talk' ? t('talk') : label === 'My care' ? textForCare(t) : label === 'Support' ? t('support') : label === 'Reports' ? (language === 'kn' ? 'ವರದಿಗಳು' : 'Reports') : (language === 'kn' ? 'ಗೌಪ್ಯತೆ' : 'Privacy')]) : role === 'worker' ? [['/worker/dashboard', text('My work', 'ನನ್ನ ಕೆಲಸ')], ['/worker/mothers', text('Mother follow-ups', 'ತಾಯಿಯ ಮುಂದಿನ ಭೇಟಿಗಳು')], ['/worker/enrol', text('Assisted enrolment', 'ಸಹಾಯದ ನೋಂದಣಿ')]] : role === 'admin' ? [...caseLink, ...adminLink] : [['/care-team', 'Case queue'], ...adminLink, ['/care-team/apply', 'Join the team']];
   const roleName = role === 'mother' ? 'Mother space' : role === 'worker' ? 'Health worker space' : role === 'admin' ? 'Administration' : 'Care team space';
   const homeHref = role === 'mother' ? '/mother/home' : role === 'worker' ? '/worker/dashboard' : role === 'admin' ? '/admin/staff' : '/care-team';

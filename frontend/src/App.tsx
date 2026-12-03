@@ -15,6 +15,7 @@ import { AdminStaffPage } from './features/admin';
 import { StaffAcceptPage, StaffStatusPage } from './features/staff-status';
 import { PrivacyPage } from './features/privacy';
 import { WorkerMothersPage } from './features/worker-mothers';
+import { PostpartumCareGuidePage } from './features/postpartum-guide';
 
 
 function RouterView() {
@@ -50,6 +51,7 @@ function RouterView() {
     case '/mother/reports': return <ReportsPage />;
     case '/mother/privacy': return <PrivacyPage />;
     case '/mother/recovery': return <RecoveryPage />;
+    case '/mother/guide': return <PostpartumCareGuidePage />;
     case '/mother/talk': return <TalkPage />;
     case '/mother/feel-better': return <FeelBetterPage />;
     case '/mother/support': return <SupportPage />;
