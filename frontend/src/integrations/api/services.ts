@@ -50,6 +50,8 @@ export type StaffApplication = { id: string; full_name: string; email: string; r
 export type StaffAccount = { id: string; email: string; role: StaffRole; status: StaffStatus; created_via: string; linked: boolean; status_reason: string | null; approved_at: string | null; created_at: string; updated_at: string; is_synthetic: boolean };
 export type AuditRow = { id: number; occurred_at: string; actor_user_id: string | null; actor_role: string | null; action: string; target_type: string | null; target_id: string | null; outcome: 'success' | 'denied' | 'failure'; detail: string };
 export type Invitation = { invitation_id: string; staff_account_id: string; status: string; expires_at: string; accept_url: string };
+export type AIConversationTurn = { role: 'user' | 'assistant'; content: string };
+export type AIConversationResponse = { response: string; disclaimer: string; emergency: boolean };
 
 export class ServiceError extends Error {
   constructor(public readonly status: number, message: string) { super(message); this.name = 'ServiceError'; }
@@ -86,6 +88,8 @@ export const services = {
   me: () => request<AuthUser>('/api/auth/me'),
   staffLogin: (email: string, password: string) => request<{ signed_in: boolean }>('/api/auth/staff/login', { method: 'POST', body: json({ email, password }) }),
   logout: () => request<{ signed_out: boolean }>('/api/auth/logout', { method: 'POST' }),
+  aiConversation: (message: string, context: AIConversationTurn[] = []) =>
+    request<AIConversationResponse>('/api/ai/conversation', { method: 'POST', body: json({ message, context }) }),
   health: () => request<Health>('/api/health'),
   capabilities: () => request<Capabilities>('/api/capabilities'),
   startVoice: (language: LanguageCode) => request<VoiceSession>('/api/sessions', { method: 'POST', body: json({ language }) }),

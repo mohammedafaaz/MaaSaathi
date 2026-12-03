@@ -110,3 +110,31 @@ All worker mother endpoints require an approved `worker` session.
 - `GET /api/capabilities`
 
 Both report backend availability/configuration status and do not expose secrets.
+
+## AI conversation
+
+### `POST /api/ai/conversation`
+- Authentication: authenticated mother session with `ai_consent` enabled on the mother profile
+- Request:
+
+  ```json
+  {
+    "message": "What general recovery steps can I discuss with my clinician?",
+    "context": [
+      { "role": "user", "content": "Earlier question" },
+      { "role": "assistant", "content": "Earlier response" }
+    ]
+  }
+  ```
+
+- `message`: 1–2,000 characters, not blank
+- `context`: optional; up to 8 recent `user`/`assistant` turns, 2,000 characters each; total conversation text is capped at 10,000 characters
+- Request body: capped at `OLLAMA_MAX_REQUEST_BYTES` (default 16 KiB, configurable up to 64 KiB)
+- Response: `{ "response": string, "disclaimer": string, "emergency": boolean }`
+- Errors: `401` unauthenticated, `403` wrong role or AI consent missing, `413` body too large, `422` invalid input, `502` invalid model response, `503` Ollama unavailable/model missing, `504` model timeout
+- Messages and context are sent to the configured Ollama service for this request only; MaaSaathi does not persist conversation content.
+- Emergency indicators produce a fixed escalation response without calling Ollama. Medication/dosage and diagnosis requests receive a safe referral response.
+
+Ollama is private to the backend. Configure `OLLAMA_BASE_URL` (default `http://127.0.0.1:11434`), `OLLAMA_MODEL` (default `llama3.2`), and `OLLAMA_TIMEOUT_SECONDS` in the backend environment. The frontend calls only the MaaSaathi API.
+
+All model responses include a general-information disclaimer. The AI is not a medical authority and must not diagnose, prescribe, or provide dosage instructions. Safety filters reduce risk but do not replace clinician review or emergency services.
