@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Clock, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { PageTop, PublicShell } from '../components/Shells';
-import { Button, EmptyStateCard, Notice } from '../components/ui';
+import { Badge, Button, EmptyStateCard, Notice } from '../components/ui';
 import { useI18n } from '../i18n';
 import { services, type AuthUser } from '../integrations/api/services';
 import { homeFor } from '../lib/access';
@@ -13,15 +13,36 @@ export function StaffStatusPage({ user }: { user: AuthUser | null }) {
     invited: [text('Invitation not yet accepted', 'ಆಹ್ವಾನವನ್ನು ಇನ್ನೂ ಸ್ವೀಕರಿಸಿಲ್ಲ'), text('Open the invitation link from your administrator while signed in with the invited Google account.', 'ಆಹ್ವಾನಿತ Google ಖಾತೆಯಿಂದ ಆಹ್ವಾನ ಲಿಂಕ್ ತೆರೆಯಿರಿ.')],
     pending_review: [text('Awaiting administrator approval', 'ನಿರ್ವಾಹಕರ ಅನುಮೋದನೆಗಾಗಿ ಕಾಯುತ್ತಿದೆ'), text('You can’t see any mother or case information until an administrator approves your account. You’ll need to sign in again after approval.', 'ನಿರ್ವಾಹಕರು ಅನುಮೋದಿಸುವವರೆಗೆ ಯಾವುದೇ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ. ಅನುಮೋದನೆಯ ನಂತರ ಮತ್ತೆ sign in ಮಾಡಿ.')],
     approved: [text('Account approved', 'ಖಾತೆ ಅನುಮೋದಿತ'), text('Your workspace is ready.', 'ನಿಮ್ಮ workspace ಸಿದ್ಧವಾಗಿದೆ.')],
+    suspended: [text('Staff access suspended', 'ಸಿಬ್ಬಂದಿ ಪ್ರವೇಶ ಅಮಾನತುಗೊಂಡಿದೆ'), text('Protected care-team tools are unavailable. Contact your administrator for next steps.', 'ಸಂರಕ್ಷಿತ ಆರೈಕೆ ತಂಡದ ಸಾಧನಗಳು ಲಭ್ಯವಿಲ್ಲ. ಮುಂದಿನ ಹಂತಗಳಿಗಾಗಿ ನಿರ್ವಾಹಕರನ್ನು ಸಂಪರ್ಕಿಸಿ.')],
+    revoked: [text('Staff access revoked', 'ಸಿಬ್ಬಂದಿ ಪ್ರವೇಶ ರದ್ದಾಗಿದೆ'), text('This staff account cannot access protected care-team tools. Contact your administrator if you believe this is an error.', 'ಈ ಸಿಬ್ಬಂದಿ ಖಾತೆಗೆ ಸಂರಕ್ಷಿತ ಸಾಧನಗಳ ಪ್ರವೇಶವಿಲ್ಲ. ಇದು ತಪ್ಪೆಂದು ಭಾವಿಸಿದರೆ ನಿರ್ವಾಹಕರನ್ನು ಸಂಪರ್ಕಿಸಿ.')],
   };
   const needsIdentity = !!user?.identity_assurance_required;
   const [title, body] = needsIdentity
     ? [text('Organisation sign-in required', 'ಸಂಸ್ಥೆಯ sign-in ಅಗತ್ಯ'), text('This role needs your organisation’s Google Workspace account with 2-step verification. Sign out and sign in with that account.', 'ಈ ಪಾತ್ರಕ್ಕೆ ನಿಮ್ಮ ಸಂಸ್ಥೆಯ Google Workspace ಖಾತೆ ಬೇಕು.')]
     : copy[status ?? ''] ?? [text('No staff account', 'ಸಿಬ್ಬಂದಿ ಖಾತೆ ಇಲ್ಲ'), text('This Google account is not registered as care-team staff.', 'ಈ Google ಖಾತೆ ಸಿಬ್ಬಂದಿ ಖಾತೆ ಅಲ್ಲ.')];
   const ready = status === 'approved' && !needsIdentity;
+  const statusLabel = needsIdentity
+    ? text('Organisation sign-in required', 'ಸಂಸ್ಥೆಯ sign-in ಅಗತ್ಯ')
+    : status?.replaceAll('_', ' ') ?? text('No staff application linked', 'ಸಿಬ್ಬಂದಿ ಅರ್ಜಿ ಲಿಂಕ್ ಆಗಿಲ್ಲ');
   return <PublicShell><main className="inner-public"><div className="container"><PageTop eyebrow={text('Staff access', 'ಸಿಬ್ಬಂದಿ ಪ್ರವೇಶ')} title={title} description={body} />
-    <div className="card form-card"><EmptyStateCard icon={ready ? <ShieldCheck size={23} /> : status === 'pending_review' ? <Clock size={23} /> : <ShieldAlert size={23} />} title={user?.email ?? ''} description={text('Status: ', 'ಸ್ಥಿತಿ: ') + (needsIdentity ? 'identity_assurance_required' : status ?? 'none')}
-      action={ready ? <a className="button button--primary" href={homeFor(user)}>{text('Open workspace', 'Workspace ತೆರೆಯಿರಿ')}</a> : <Button variant="secondary" onClick={() => void services.logout().then(() => window.location.assign('/sign-in'))}>{text('Sign out', 'Sign out')}</Button>} /></div>
+    <div className="card form-card staff-status-card">
+      <div className="card-header"><div><h2>{text('Application and access overview', 'ಅರ್ಜಿ ಮತ್ತು ಪ್ರವೇಶದ ಅವಲೋಕನ')}</h2><p>{text('Your professional access details and current verification state.', 'ನಿಮ್ಮ ವೃತ್ತಿಪರ ಪ್ರವೇಶದ ವಿವರಗಳು ಮತ್ತು ಪ್ರಸ್ತುತ ಪರಿಶೀಲನಾ ಸ್ಥಿತಿ.')}</p></div>{ready ? <ShieldCheck size={24} color="var(--berry)" /> : status === 'pending_review' ? <Clock size={24} color="var(--berry)" /> : <ShieldAlert size={24} color="var(--berry)" />}</div>
+      <div className="staff-status-card__state"><span>{text('Current status', 'ಪ್ರಸ್ತುತ ಸ್ಥಿತಿ')}</span><Badge tone={ready ? 'success' : status === 'suspended' || status === 'revoked' ? 'danger' : 'peach'}>{statusLabel}</Badge></div>
+      <dl className="care-application-details">
+        <div><dt>{text('Professional', 'ವೃತ್ತಿಪರ')}</dt><dd>{user?.name || text('Not available', 'ಲಭ್ಯವಿಲ್ಲ')}</dd></div>
+        <div><dt>{text('Account email', 'ಖಾತೆಯ ಇಮೇಲ್')}</dt><dd>{user?.email || text('Not available', 'ಲಭ್ಯವಿಲ್ಲ')}</dd></div>
+        <div><dt>{text('Assigned staff role', 'ನಿಯೋಜಿತ ಸಿಬ್ಬಂದಿ ಪಾತ್ರ')}</dt><dd>{user?.staff_role?.replaceAll('_', ' ') || text('Not assigned', 'ನಿಯೋಜಿಸಿಲ್ಲ')}</dd></div>
+        <div><dt>{text('Verification', 'ಪರಿಶೀಲನೆ')}</dt><dd>{needsIdentity ? text('Organisation identity check required', 'ಸಂಸ್ಥೆಯ ಗುರುತು ಪರಿಶೀಲನೆ ಅಗತ್ಯ') : status === 'approved' ? text('Administrator approved', 'ನಿರ್ವಾಹಕರು ಅನುಮೋದಿಸಿದ್ದಾರೆ') : status === 'pending_review' ? text('Awaiting administrator review', 'ನಿರ್ವಾಹಕರ ಪರಿಶೀಲನೆಗಾಗಿ ಕಾಯುತ್ತಿದೆ') : text('Not verified', 'ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ')}</dd></div>
+      </dl>
+      {status === 'pending_review' && <Notice tone="warning">{text('Next steps: wait for an administrator to verify your role. Do not access or request mother records while approval is pending. Sign in again after approval.', 'ಮುಂದಿನ ಹಂತಗಳು: ನಿರ್ವಾಹಕರು ನಿಮ್ಮ ಪಾತ್ರವನ್ನು ಪರಿಶೀಲಿಸುವವರೆಗೆ ಕಾಯಿರಿ. ಅನುಮೋದನೆ ಬಾಕಿಯಿರುವಾಗ ತಾಯಿಯ ದಾಖಲೆಗಳನ್ನು ಪ್ರವೇಶಿಸಬೇಡಿ. ಅನುಮೋದನೆಯ ನಂತರ ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.')}</Notice>}
+      {status === 'invited' && <Notice tone="warning">{text('Next steps: open the invitation link while signed in with the invited account, then wait for administrator approval.', 'ಮುಂದಿನ ಹಂತಗಳು: ಆಹ್ವಾನಿತ ಖಾತೆಯಿಂದ ಸೈನ್ ಇನ್ ಆಗಿರುವಾಗ ಆಹ್ವಾನ ಲಿಂಕ್ ತೆರೆಯಿರಿ, ನಂತರ ನಿರ್ವಾಹಕರ ಅನುಮೋದನೆಗಾಗಿ ಕಾಯಿರಿ.')}</Notice>}
+      {needsIdentity && <Notice tone="warning">{text('Next steps: sign out, then use the required organisation account with 2-step verification. Protected workspace access remains blocked.', 'ಮುಂದಿನ ಹಂತಗಳು: ಸೈನ್ ಔಟ್ ಮಾಡಿ, ನಂತರ 2-ಹಂತದ ಪರಿಶೀಲನೆಯಿರುವ ಸಂಸ್ಥೆಯ ಖಾತೆ ಬಳಸಿ. ಸಂರಕ್ಷಿತ ಕಾರ್ಯಸ್ಥಳದ ಪ್ರವೇಶ ನಿರ್ಬಂಧಿತವಾಗಿರುತ್ತದೆ.')}</Notice>}
+      {(status === 'suspended' || status === 'revoked') && <Notice tone="danger">{text('Next steps: contact your administrator. Do not attempt to open protected records.', 'ಮುಂದಿನ ಹಂತಗಳು: ನಿಮ್ಮ ನಿರ್ವಾಹಕರನ್ನು ಸಂಪರ್ಕಿಸಿ. ಸಂರಕ್ಷಿತ ದಾಖಲೆಗಳನ್ನು ತೆರೆಯಲು ಪ್ರಯತ್ನಿಸಬೇಡಿ.')}</Notice>}
+      {ready && <Notice tone="success">{text('Verification complete. Your approved workspace is available.', 'ಪರಿಶೀಲನೆ ಪೂರ್ಣಗೊಂಡಿದೆ. ಅನುಮೋದಿತ ಕಾರ್ಯಸ್ಥಳ ಲಭ್ಯವಿದೆ.')}</Notice>}
+      <div className="status-row">{ready
+        ? <a className="button button--primary" href={homeFor(user)}>{text('Open workspace', 'Workspace ತೆರೆಯಿರಿ')}</a>
+        : <Button variant="secondary" onClick={() => void services.logout().then(() => window.location.assign('/sign-in'))}>{text('Sign out', 'Sign out')}</Button>}</div>
+    </div>
   </div></main></PublicShell>;
 }
 
