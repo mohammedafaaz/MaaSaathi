@@ -3,6 +3,7 @@ import { accessFor, homeFor, publicStaffLinksVisible } from './access';
 
 const mother = { role: 'mother', account_type: 'mother' as const, permissions: [] };
 const worker = { role: 'worker', account_type: 'staff' as const, staff_status: 'approved', permissions: ['case.read.assigned', 'enrolment.create'] };
+const clinician = { role: 'clinician', account_type: 'staff' as const, staff_status: 'approved', permissions: ['case.read.assigned'] };
 const pending = { role: 'staff_pending', account_type: 'staff' as const, staff_status: 'pending_review', permissions: [] };
 const admin = { role: 'admin', account_type: 'staff' as const, staff_status: 'approved', permissions: ['case.read.all', 'staff.manage', 'staff.applications.review', 'audit.read'] };
 const auditor = { role: 'auditor', account_type: 'staff' as const, staff_status: 'approved', permissions: ['audit.read'] };
@@ -28,7 +29,10 @@ describe('route access', () => {
     expect(accessFor('/care-team', mother)).toBe('denied');
     expect(accessFor('/mother/talk', worker)).toBe('denied');
     expect(accessFor('/worker/dashboard', worker)).toBe('ok');
+    expect(accessFor('/worker/mothers', worker)).toBe('ok');
+    expect(accessFor('/worker/mothers/demo-mother-001', worker)).toBe('ok');
     expect(accessFor('/admin/staff', worker)).toBe('denied');
+    expect(accessFor('/worker/mothers', pending)).toBe('pending');
   });
   it('keeps privacy and reports mother-only', () => {
     expect(accessFor('/mother/privacy', mother)).toBe('ok');
@@ -43,7 +47,9 @@ describe('route access', () => {
   it('routes each signed-in role to its own workspace', () => {
     expect(homeFor(mother)).toBe('/mother/home');
     expect(homeFor(worker)).toBe('/worker/dashboard');
+    expect(homeFor(clinician)).toBe('/care-team');
     expect(homeFor(admin)).toBe('/admin/staff');
+    expect(accessFor('/care-team', clinician)).toBe('ok');
   });
   it('lets admins and auditors into admin only', () => {
     expect(accessFor('/admin/staff', admin)).toBe('ok');

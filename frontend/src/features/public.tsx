@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Baby, BookOpen, BriefcaseBusiness, Check, HeartHandshake, HeartPulse, Languages, LifeBuoy, LockKeyhole, MessageCircleHeart, Sparkles, Upload, UserRound, UsersRound } from 'lucide-react';
+import { Baby, BookOpen, BriefcaseBusiness, Check, HeartHandshake, HeartPulse, Languages, LifeBuoy, LockKeyhole, MessageCircleHeart, ShieldCheck, Sparkles, Upload, UserRound, UsersRound } from 'lucide-react';
 import { PublicShell, PageTop, useNavigate } from '../components/Shells';
 import { Eyebrow } from '../components/Brand';
 import { MotherHero } from '../components/MotherHero';
 import { CareJourney } from '../components/CareJourney';
 import { Reveal } from '../components/Reveal';
-import { Button, Checkbox, EmptyStateCard, FeatureCard, Field, LinkButton, Notice, PrivacyStrip, SectionHeading, SelectField, TextareaField } from '../components/ui';
+import { Badge, Button, Checkbox, EmptyStateCard, FeatureCard, Field, LinkButton, Notice, PrivacyStrip, SectionHeading, SelectField, TextareaField } from '../components/ui';
 import { useI18n } from '../i18n';
 import { ServiceError, services } from '../integrations/api/services';
 import { useAuth } from '../components/AuthContext';
@@ -144,9 +144,23 @@ export function CareApplyPage({ initialCredentialsOpen = false }: { initialCrede
   const [registrationBody, setRegistrationBody] = useState('');
   const [registrationNumber, setRegistrationNumber] = useState('');
   const [submissionKey] = useState(() => crypto.randomUUID());
-  const [result, setResult] = useState('');
+  const [result, setResult] = useState<{
+    id: string;
+    status: string;
+    role: string;
+    fullName: string;
+    email: string;
+    organization: string;
+    registrationBody: string;
+    registrationNumber: string;
+    area: string;
+    availability: string;
+  } | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const applicationStatus = result?.status.toLowerCase().replaceAll('_', ' ');
+  const applicationApproved = applicationStatus === 'approved' || applicationStatus === 'accepted';
+  const applicationRejected = applicationStatus === 'rejected' || applicationStatus === 'declined';
   const submit = async (event: React.FormEvent) => {
     event.preventDefault(); if (!consent || busy) return;
     if (![fullName, email, organization, registrationBody, registrationNumber, area].every(value => value.trim())) {
@@ -157,7 +171,11 @@ export function CareApplyPage({ initialCredentialsOpen = false }: { initialCrede
     try {
       const r = await services.professionalApply({ role, area: area.trim(), availability: availability.trim(), consent, full_name: fullName.trim(),
         email: email.trim(), organization: organization.trim(), registration_body: registrationBody.trim(), registration_number: registrationNumber.trim() }, submissionKey);
-      setResult(`${r.id} · ${r.status}`);
+      setResult({
+        id: r.id, status: r.status, role, fullName: fullName.trim(), email: email.trim(),
+        organization: organization.trim(), registrationBody: registrationBody.trim(),
+        registrationNumber: registrationNumber.trim(), area: area.trim(), availability: availability.trim(),
+      });
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not submit the application.'); }
     finally { setBusy(false); }
   };
@@ -167,7 +185,25 @@ export function CareApplyPage({ initialCredentialsOpen = false }: { initialCrede
       {showCredentialsToggle && <Button type="button" variant="ghost" className="care-credentials-toggle" aria-expanded={credentialsOpen} aria-controls="care-team-sign-in" onClick={() => setCredentialsOpen(open => !open)}>
         {credentialsOpen ? text('Back to application', 'ಅರ್ಜಿಗೆ ಹಿಂತಿರುಗಿ') : text('Have Credentials', 'ಲಾಗಿನ್ ವಿವರಗಳಿವೆಯೇ?')}
       </Button>}
-      {credentialsOpen && user?.account_type !== 'mother' ? <CareTeamLoginForm /> : result ? <EmptyStateCard icon={<Check size={23} />} title={text('Application received — awaiting review', 'ಅರ್ಜಿ ಸ್ವೀಕರಿಸಲಾಗಿದೆ — ಪರಿಶೀಲನೆಗಾಗಿ ಕಾಯುತ್ತಿದೆ')} description={result} action={<a className="button button--secondary" href="/">{text('Return home', 'ಮುಖಪುಟಕ್ಕೆ ಮರಳಿ')}</a>} /> :
+      {credentialsOpen && user?.account_type !== 'mother' ? <CareTeamLoginForm /> : result ? <div className="care-application-result">
+        <div className="card-header"><div><Badge tone="rose">{text('Application status', 'ಅರ್ಜಿಯ ಸ್ಥಿತಿ')}</Badge><h2>{applicationApproved || applicationRejected ? text('Application decision', 'ಅರ್ಜಿಯ ನಿರ್ಧಾರ') : text('Application received', 'ಅರ್ಜಿ ಸ್ವೀಕರಿಸಲಾಗಿದೆ')}</h2><p>{applicationApproved ? text('Your application was approved. Follow the staff invitation instructions before opening protected care tools.', 'ನಿಮ್ಮ ಅರ್ಜಿ ಅನುಮೋದಿಸಲಾಗಿದೆ. ಸಂರಕ್ಷಿತ ಆರೈಕೆ ಸಾಧನಗಳನ್ನು ತೆರೆಯುವ ಮೊದಲು ಸಿಬ್ಬಂದಿ ಆಹ್ವಾನದ ಸೂಚನೆಗಳನ್ನು ಅನುಸರಿಸಿ.') : applicationRejected ? text('Your application was not approved. Contact the care-team administrator for clarification.', 'ನಿಮ್ಮ ಅರ್ಜಿ ಅನುಮೋದನೆಯಾಗಿಲ್ಲ. ಸ್ಪಷ್ಟೀಕರಣಕ್ಕಾಗಿ ಆರೈಕೆ ತಂಡದ ನಿರ್ವಾಹಕರನ್ನು ಸಂಪರ್ಕಿಸಿ.') : text('Your application is awaiting administrator verification. This does not grant care-team access.', 'ನಿಮ್ಮ ಅರ್ಜಿ ನಿರ್ವಾಹಕರ ಪರಿಶೀಲನೆಗಾಗಿ ಕಾಯುತ್ತಿದೆ. ಇದರಿಂದ ಆರೈಕೆ ತಂಡದ ಪ್ರವೇಶ ಸಿಗುವುದಿಲ್ಲ.')}</p></div><ShieldCheck size={23} color="var(--berry)" /></div>
+        <div className="care-application-result__status"><span>{text('Current status', 'ಪ್ರಸ್ತುತ ಸ್ಥಿತಿ')}</span><Badge tone={applicationApproved ? 'success' : applicationRejected ? 'danger' : 'peach'}>{result.status.replaceAll('_', ' ')}</Badge><small>{text('Application reference', 'ಅರ್ಜಿ ಉಲ್ಲೇಖ')}: {result.id}</small></div>
+        <h3>{text('Submitted professional details', 'ಸಲ್ಲಿಸಿದ ವೃತ್ತಿಪರ ವಿವರಗಳು')}</h3>
+        <dl className="care-application-details">
+          <div><dt>{text('Name and email', 'ಹೆಸರು ಮತ್ತು ಇಮೇಲ್')}</dt><dd>{result.fullName}<br />{result.email}</dd></div>
+          <div><dt>{text('Professional role', 'ವೃತ್ತಿಪರ ಪಾತ್ರ')}</dt><dd>{result.role}</dd></div>
+          <div><dt>{text('Organisation', 'ಸಂಸ್ಥೆ')}</dt><dd>{result.organization}</dd></div>
+          <div><dt>{text('Registration', 'ನೋಂದಣಿ')}</dt><dd>{result.registrationBody} · {result.registrationNumber}</dd></div>
+          <div><dt>{text('Service area', 'ಸೇವಾ ಪ್ರದೇಶ')}</dt><dd>{result.area}</dd></div>
+          <div><dt>{text('Availability', 'ಲಭ್ಯತೆ')}</dt><dd>{result.availability || text('Not provided', 'ನಮೂದಿಸಿಲ್ಲ')}</dd></div>
+        </dl>
+        {applicationApproved
+          ? <Notice tone="success">{text('Next steps: use the invitation or staff sign-in instructions from your administrator. Protected access still requires the approved staff account.', 'ಮುಂದಿನ ಹಂತಗಳು: ನಿರ್ವಾಹಕರಿಂದ ಬಂದ ಆಹ್ವಾನ ಅಥವಾ ಸಿಬ್ಬಂದಿ ಸೈನ್-ಇನ್ ಸೂಚನೆಗಳನ್ನು ಬಳಸಿ. ಸಂರಕ್ಷಿತ ಪ್ರವೇಶಕ್ಕೆ ಅನುಮೋದಿತ ಸಿಬ್ಬಂದಿ ಖಾತೆ ಅಗತ್ಯ.')}</Notice>
+          : <Notice tone="warning">{applicationRejected
+            ? text('Next steps: contact the care-team administrator if you need clarification about this decision.', 'ಮುಂದಿನ ಹಂತಗಳು: ಈ ನಿರ್ಧಾರದ ಬಗ್ಗೆ ಸ್ಪಷ್ಟೀಕರಣ ಬೇಕಿದ್ದರೆ ಆರೈಕೆ ತಂಡದ ನಿರ್ವಾಹಕರನ್ನು ಸಂಪರ್ಕಿಸಿ.')
+            : text('Next steps: an administrator verifies your professional registration and records a decision. If approved, you will receive staff sign-in instructions. Protected case tools remain unavailable until approval and sign-in.', 'ಮುಂದಿನ ಹಂತಗಳು: ನಿರ್ವಾಹಕರು ನಿಮ್ಮ ವೃತ್ತಿಪರ ನೋಂದಣಿಯನ್ನು ಪರಿಶೀಲಿಸಿ ನಿರ್ಧಾರ ದಾಖಲಿಸುತ್ತಾರೆ. ಅನುಮೋದನೆಯಾದರೆ ಸಿಬ್ಬಂದಿ ಸೈನ್-ಇನ್ ಸೂಚನೆಗಳು ಬರುತ್ತವೆ. ಅನುಮೋದನೆ ಮತ್ತು ಸೈನ್-ಇನ್ ಆಗುವವರೆಗೆ ಸಂರಕ್ಷಿತ ಕೇಸ್ ಸಾಧನಗಳು ಲಭ್ಯವಿರುವುದಿಲ್ಲ.')}</Notice>}
+        <a className="button button--secondary" href="/">{text('Return home', 'ಮುಖಪುಟಕ್ಕೆ ಮರಳಿ')}</a>
+      </div> :
       <form className="form-grid" onSubmit={e => void submit(e)}>
         <SelectField label={text('Professional role', 'ವೃತ್ತಿಪರ ಪಾತ್ರ')} value={role} onChange={e => setRole(e.target.value)}><option>Postpartum nurse</option><option>Psychologist / counsellor</option><option>Lactation specialist</option><option>Care coordinator</option><option>ASHA / community health worker</option></SelectField>
         <Field label={text('Full name', 'ಪೂರ್ಣ ಹೆಸರು')} value={fullName} onChange={e => setFullName(e.target.value)} required autoComplete="name" />

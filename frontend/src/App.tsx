@@ -14,6 +14,7 @@ import { accessFor, homeFor, PUBLIC_ROUTES } from './lib/access';
 import { AdminStaffPage } from './features/admin';
 import { StaffAcceptPage, StaffStatusPage } from './features/staff-status';
 import { PrivacyPage } from './features/privacy';
+import { WorkerMothersPage } from './features/worker-mothers';
 
 
 function RouterView() {
@@ -55,13 +56,16 @@ function RouterView() {
     case '/worker': return <WorkerPage />;
     case '/worker/dashboard': return <WorkerWorkspacePage />;
     case '/worker/enrol': return <WorkerEnrolPage />;
+    case '/worker/mothers': return <WorkerMothersPage />;
     case '/care-team/apply': return <CareApplyPage />;
     case '/care-team': return <CareTeamPage />;
     case '/sign-in': return <SignInPage />;
     case '/staff/status': return <StaffStatusPage user={auth.user} />;
     case '/staff/accept': return <StaffAcceptPage user={auth.user} />;
     case '/admin/staff': return <AdminStaffPage user={auth.user} />;
-    default: return path.startsWith('/care-team/case/') ? <CareCasePage /> : <NotFoundPage />;
+    default:
+      if (path.startsWith('/worker/mothers/')) return <WorkerMothersPage />;
+      return path.startsWith('/care-team/case/') ? <CareCasePage /> : <NotFoundPage />;
   }
 }
 

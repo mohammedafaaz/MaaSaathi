@@ -88,7 +88,7 @@ export function WorkspaceShell({ children, role = 'mother' }: { children: React.
   const [open, setOpen] = useState(false);
   const [signOutError, setSignOutError] = useState('');
   const current = window.location.pathname;
-  const links = role === 'mother' ? motherPrimaryLinks.map(([href, label]) => [href, label === 'Home' ? t('home') : label === 'Talk' ? t('talk') : label === 'My care' ? textForCare(t) : label === 'Support' ? t('support') : label === 'Reports' ? (language === 'kn' ? 'ವರದಿಗಳು' : 'Reports') : (language === 'kn' ? 'ಗೌಪ್ಯತೆ' : 'Privacy')]) : role === 'worker' ? [['/worker/dashboard', 'My work'], ['/worker/enrol', 'Assisted enrolment']] : role === 'admin' ? [...caseLink, ...adminLink] : [['/care-team', 'Case queue'], ...adminLink, ['/care-team/apply', 'Join the team']];
+  const links = role === 'mother' ? motherPrimaryLinks.map(([href, label]) => [href, label === 'Home' ? t('home') : label === 'Talk' ? t('talk') : label === 'My care' ? textForCare(t) : label === 'Support' ? t('support') : label === 'Reports' ? (language === 'kn' ? 'ವರದಿಗಳು' : 'Reports') : (language === 'kn' ? 'ಗೌಪ್ಯತೆ' : 'Privacy')]) : role === 'worker' ? [['/worker/dashboard', text('My work', 'ನನ್ನ ಕೆಲಸ')], ['/worker/mothers', text('Mother follow-ups', 'ತಾಯಿಯ ಮುಂದಿನ ಭೇಟಿಗಳು')], ['/worker/enrol', text('Assisted enrolment', 'ಸಹಾಯದ ನೋಂದಣಿ')]] : role === 'admin' ? [...caseLink, ...adminLink] : [['/care-team', 'Case queue'], ...adminLink, ['/care-team/apply', 'Join the team']];
   const roleName = role === 'mother' ? 'Mother space' : role === 'worker' ? 'Health worker space' : role === 'admin' ? 'Administration' : 'Care team space';
   const homeHref = role === 'mother' ? '/mother/home' : role === 'worker' ? '/worker/dashboard' : role === 'admin' ? '/admin/staff' : '/care-team';
   const signOut = async () => {
@@ -122,7 +122,10 @@ export function WorkspaceShell({ children, role = 'mother' }: { children: React.
       <div className="workspace__body container">
         <aside className={`workspace__sidebar ${open ? 'is-open' : ''}`}>
           <div className="sidebar__label">{roleName}</div>
-          <nav>{links.map(([href, label]) => <a key={href} className={current === href || (href === '/mother/recovery' && current === '/mother/reports') ? 'is-active' : ''} href={href} onClick={(e) => { setOpen(false); go(e, href); }} aria-current={current === href ? 'page' : undefined}>{label}<ChevronDown size={16} className="sidebar__chevron" /></a>)}</nav>
+          <nav>{links.map(([href, label]) => {
+            const active = current === href || (href === '/mother/recovery' && current === '/mother/reports') || (href === '/worker/mothers' && current.startsWith('/worker/mothers/'));
+            return <a key={href} className={active ? 'is-active' : ''} href={href} onClick={(e) => { setOpen(false); go(e, href); }} aria-current={current === href ? 'page' : undefined}>{label}<ChevronDown size={16} className="sidebar__chevron" /></a>;
+          })}</nav>
           {role === 'mother' && <div className="sidebar__care"><div className="sidebar__section-label">{textForCare(t)}</div>{motherCareLinks.map(([href, label]) => <a key={href} href={href} className={current === href ? 'is-active' : ''} onClick={(e) => { setOpen(false); go(e, href); }}>{label}</a>)}</div>}
           <div className="sidebar__bottom"><a href="/" onClick={(e) => go(e, '/')}>{t('back')} to MaaSaathi</a></div>
         </aside>
