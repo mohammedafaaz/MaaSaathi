@@ -7,14 +7,31 @@ The backend is a FastAPI application using SQLite by default. All paths are rela
 ### `GET /api/auth/me`
 - Authentication: signed-in session cookie
 - Response: `AuthUser`
-- Errors: `401` unauthenticated, `403` inactive/pending staff
+- Pending or invited staff may read their own status; protected staff APIs continue to require approval.
+- Errors: `401` unauthenticated, `403` inactive staff
+
+### `POST /api/auth/register`
+- Authentication: none
+- Request: `{ "name": string, "email": string, "phone": string, "password": string }`
+- Creates a mother account only; public callers cannot select a staff, admin, or auditor role.
+- Response: `{ "registered": true }`
+- Errors: `409` duplicate email, `422` invalid details or weak password
+- Passwords are stored as server-side PBKDF2 hashes.
+
+### `POST /api/auth/login`
+- Authentication: none
+- Request: `{ "email": string, "password": string, "remember_me": boolean }`
+- Response: `{ "signed_in": true }`
+- Errors: `401` invalid credentials, `403` inactive staff, `422` invalid input
+- Sets the HttpOnly, SameSite=Lax session cookie. When `remember_me` is true the cookie persists for `MAASAATHI_SESSION_DAYS` (default 7); otherwise it is a browser-session cookie.
+- Set `MAASAATHI_COOKIE_SECURE=true` when serving over HTTPS.
 
 ### `POST /api/auth/staff/login`
 - Authentication: none
-- Request: `{ "email": string, "password": string }`
+- Request: `{ "email": string, "password": string, "remember_me"?: boolean }`
 - Response: `{ "signed_in": true }`
 - Errors: `401` invalid credentials, `403` non-staff/inactive account, `422` invalid input
-- Sets an HttpOnly MaaSaathi session cookie.
+- Sets the same protected session cookie. The endpoint remains for compatibility; new clients should use `/api/auth/login`.
 
 ### `POST /api/auth/logout`
 - Authentication: none

@@ -5,7 +5,7 @@ import { normalizePath } from './lib/route';
 import { Button, EmptyStateCard, Notice } from './components/ui';
 import { PublicShell, useNavigate } from './components/Shells';
 import { IntroExperience } from './components/IntroExperience';
-import { LandingPage, HowItWorksPage, RegisterPage, SignInPage, CareApplyPage } from './features/public';
+import { LandingPage, HowItWorksPage, MotherSignUpPage, RegisterPage, SignInPage, CareApplyPage } from './features/public';
 import { MotherHomePage, ReportsPage, RecoveryPage, TalkPage, FeelBetterPage, SupportPage } from './features/mother';
 import { WorkerPage, WorkerWorkspacePage, WorkerEnrolPage, CareTeamPage, CareCasePage } from './features/portals';
 import { ServiceError, services } from './integrations/api/services';
@@ -45,6 +45,7 @@ function RouterView() {
   switch (path) {
     case '/': return <LandingPage />;
     case '/how-it-works': return <HowItWorksPage />;
+    case '/sign-up': return <MotherSignUpPage />;
     case '/mother/register': return <RegisterPage />;
     case '/mother/home': return <MotherHomePage />;
     case '/mother/reports': return <ReportsPage />;

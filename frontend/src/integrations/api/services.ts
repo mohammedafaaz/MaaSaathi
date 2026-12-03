@@ -86,7 +86,10 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 const json = (body: unknown) => JSON.stringify(body);
 export const services = {
   me: () => request<AuthUser>('/api/auth/me'),
-  staffLogin: (email: string, password: string) => request<{ signed_in: boolean }>('/api/auth/staff/login', { method: 'POST', body: json({ email, password }) }),
+  registerMother: (input: { name: string; email: string; phone: string; password: string }) =>
+    request<{ registered: boolean }>('/api/auth/register', { method: 'POST', body: json(input) }),
+  login: (email: string, password: string, remember_me: boolean) =>
+    request<{ signed_in: boolean }>('/api/auth/login', { method: 'POST', body: json({ email, password, remember_me }) }),
   logout: () => request<{ signed_out: boolean }>('/api/auth/logout', { method: 'POST' }),
   health: () => request<Health>('/api/health'),
   capabilities: () => request<Capabilities>('/api/capabilities'),

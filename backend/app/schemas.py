@@ -32,6 +32,7 @@ class MotherProfileInput(BaseModel):
 class StaffLoginInput(BaseModel):
     email: str = Field(max_length=254)
     password: str = Field(min_length=1, max_length=512)
+    remember_me: bool = False
 
     @field_validator("email")
     @classmethod
@@ -40,6 +41,53 @@ class StaffLoginInput(BaseModel):
         if not EMAIL_RE.fullmatch(value):
             raise ValueError("Enter a valid email address")
         return value
+
+
+class MotherRegistrationInput(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    email: str = Field(max_length=254)
+    phone: str = Field(min_length=7, max_length=20)
+    password: str = Field(min_length=10, max_length=128)
+
+    @field_validator("name")
+    @classmethod
+    def name_not_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Name is required")
+        return value
+
+    @field_validator("email")
+    @classmethod
+    def valid_email(cls, value: str) -> str:
+        value = value.strip().lower()
+        if not EMAIL_RE.fullmatch(value):
+            raise ValueError("Enter a valid email address")
+        return value
+
+    @field_validator("phone")
+    @classmethod
+    def valid_phone(cls, value: str) -> str:
+        normalized = re.sub(r"[\s().-]", "", value)
+        if not re.fullmatch(r"\+?[1-9]\d{6,14}", normalized):
+            raise ValueError("Enter a valid phone number")
+        return normalized
+
+    @field_validator("password")
+    @classmethod
+    def strong_password(cls, value: str) -> str:
+        if not (
+            any(char.islower() for char in value)
+            and any(char.isupper() for char in value)
+            and any(char.isdigit() for char in value)
+            and any(not char.isalnum() for char in value)
+        ):
+            raise ValueError("Password must include uppercase, lowercase, number, and symbol characters")
+        return value
+
+
+class LoginInput(StaffLoginInput):
+    pass
 
 
 class ProfessionalApplicationInput(BaseModel):

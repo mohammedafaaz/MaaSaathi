@@ -18,6 +18,8 @@ describe('route access', () => {
   });
   it('keeps public routes public', () => {
     expect(accessFor('/care-team/apply', null)).toBe('ok');
+    expect(accessFor('/sign-up', null)).toBe('ok');
+    expect(accessFor('/sign-in', null)).toBe('ok');
     expect(accessFor('/worker', null)).toBe('ok');
   });
   it('requires sign-in for workspaces', () => {

@@ -10,7 +10,7 @@ export function StaffStatusPage({ user }: { user: AuthUser | null }) {
   const { text } = useI18n();
   const status = user?.staff_status;
   const copy: Record<string, [string, string]> = {
-    invited: [text('Invitation not yet accepted', 'ಆಹ್ವಾನವನ್ನು ಇನ್ನೂ ಸ್ವೀಕರಿಸಿಲ್ಲ'), text('Open the invitation link from your administrator while signed in with the invited Google account.', 'ಆಹ್ವಾನಿತ Google ಖಾತೆಯಿಂದ ಆಹ್ವಾನ ಲಿಂಕ್ ತೆರೆಯಿರಿ.')],
+    invited: [text('Invitation not yet accepted', 'ಆಹ್ವಾನವನ್ನು ಇನ್ನೂ ಸ್ವೀಕರಿಸಿಲ್ಲ'), text('Open the invitation link sent to the email address invited by your administrator.', 'ನಿರ್ವಾಹಕರು ಆಹ್ವಾನಿಸಿದ ಇಮೇಲ್ ವಿಳಾಸಕ್ಕೆ ಬಂದ ಲಿಂಕ್ ತೆರೆಯಿರಿ.')],
     pending_review: [text('Awaiting administrator approval', 'ನಿರ್ವಾಹಕರ ಅನುಮೋದನೆಗಾಗಿ ಕಾಯುತ್ತಿದೆ'), text('You can’t see any mother or case information until an administrator approves your account. You’ll need to sign in again after approval.', 'ನಿರ್ವಾಹಕರು ಅನುಮೋದಿಸುವವರೆಗೆ ಯಾವುದೇ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ. ಅನುಮೋದನೆಯ ನಂತರ ಮತ್ತೆ sign in ಮಾಡಿ.')],
     approved: [text('Account approved', 'ಖಾತೆ ಅನುಮೋದಿತ'), text('Your workspace is ready.', 'ನಿಮ್ಮ workspace ಸಿದ್ಧವಾಗಿದೆ.')],
     suspended: [text('Staff access suspended', 'ಸಿಬ್ಬಂದಿ ಪ್ರವೇಶ ಅಮಾನತುಗೊಂಡಿದೆ'), text('Protected care-team tools are unavailable. Contact your administrator for next steps.', 'ಸಂರಕ್ಷಿತ ಆರೈಕೆ ತಂಡದ ಸಾಧನಗಳು ಲಭ್ಯವಿಲ್ಲ. ಮುಂದಿನ ಹಂತಗಳಿಗಾಗಿ ನಿರ್ವಾಹಕರನ್ನು ಸಂಪರ್ಕಿಸಿ.')],
@@ -18,11 +18,11 @@ export function StaffStatusPage({ user }: { user: AuthUser | null }) {
   };
   const needsIdentity = !!user?.identity_assurance_required;
   const [title, body] = needsIdentity
-    ? [text('Organisation sign-in required', 'ಸಂಸ್ಥೆಯ sign-in ಅಗತ್ಯ'), text('This role needs your organisation’s Google Workspace account with 2-step verification. Sign out and sign in with that account.', 'ಈ ಪಾತ್ರಕ್ಕೆ ನಿಮ್ಮ ಸಂಸ್ಥೆಯ Google Workspace ಖಾತೆ ಬೇಕು.')]
-    : copy[status ?? ''] ?? [text('No staff account', 'ಸಿಬ್ಬಂದಿ ಖಾತೆ ಇಲ್ಲ'), text('This Google account is not registered as care-team staff.', 'ಈ Google ಖಾತೆ ಸಿಬ್ಬಂದಿ ಖಾತೆ ಅಲ್ಲ.')];
+    ? [text('Organisation verification required', 'ಸಂಸ್ಥೆಯ ಪರಿಶೀಲನೆ ಅಗತ್ಯ'), text('This role needs the organisation identity verification configured by your administrator. Contact them for the required sign-in steps.', 'ಈ ಪಾತ್ರಕ್ಕೆ ನಿರ್ವಾಹಕರು ಹೊಂದಿಸಿದ ಸಂಸ್ಥೆಯ ಗುರುತು ಪರಿಶೀಲನೆ ಅಗತ್ಯ. ಸೈನ್ ಇನ್ ಹಂತಗಳಿಗಾಗಿ ಅವರನ್ನು ಸಂಪರ್ಕಿಸಿ.')]
+    : copy[status ?? ''] ?? [text('No staff account', 'ಸಿಬ್ಬಂದಿ ಖಾತೆ ಇಲ್ಲ'), text('This account is not registered as care-team staff.', 'ಈ ಖಾತೆ ಆರೈಕೆ ತಂಡದ ಸಿಬ್ಬಂದಿಯಾಗಿ ನೋಂದಾಯಿಸಿಲ್ಲ.')];
   const ready = status === 'approved' && !needsIdentity;
   const statusLabel = needsIdentity
-    ? text('Organisation sign-in required', 'ಸಂಸ್ಥೆಯ sign-in ಅಗತ್ಯ')
+    ? text('Organisation verification required', 'ಸಂಸ್ಥೆಯ ಪರಿಶೀಲನೆ ಅಗತ್ಯ')
     : status?.replaceAll('_', ' ') ?? text('No staff application linked', 'ಸಿಬ್ಬಂದಿ ಅರ್ಜಿ ಲಿಂಕ್ ಆಗಿಲ್ಲ');
   return <PublicShell><main className="inner-public"><div className="container"><PageTop eyebrow={text('Staff access', 'ಸಿಬ್ಬಂದಿ ಪ್ರವೇಶ')} title={title} description={body} />
     <div className="card form-card staff-status-card">
