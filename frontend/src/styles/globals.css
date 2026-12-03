@@ -292,6 +292,8 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .signin-card { max-width: 480px; padding: 30px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-card); }
 .signin-card h2 { margin: 0; color: var(--berry-dark); font-family: inherit; font-size: 24px; }
 .signin-card > p { margin: 10px 0 24px; color: var(--muted); font-size: 14px; }
+.signin-card__divider { display: flex; align-items: center; gap: 12px; margin: 24px 0 18px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.signin-card__divider::before, .signin-card__divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
 
 @media (max-width: 1040px) {
   .public-nav__links { gap: 16px; }

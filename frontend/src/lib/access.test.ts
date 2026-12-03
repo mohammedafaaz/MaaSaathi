@@ -40,6 +40,11 @@ describe('route access', () => {
     expect(accessFor('/care-team', pending)).toBe('pending');
     expect(homeFor(pending)).toBe('/staff/status');
   });
+  it('routes each signed-in role to its own workspace', () => {
+    expect(homeFor(mother)).toBe('/mother/home');
+    expect(homeFor(worker)).toBe('/worker/dashboard');
+    expect(homeFor(admin)).toBe('/admin/staff');
+  });
   it('lets admins and auditors into admin only', () => {
     expect(accessFor('/admin/staff', admin)).toBe('ok');
     expect(accessFor('/admin/staff', auditor)).toBe('ok');

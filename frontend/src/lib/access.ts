@@ -38,6 +38,6 @@ export function homeFor(user: AccessUser): string {
   if (user.role === 'mother') return '/mother/home';
   if (user.account_type === 'staff' && (user.staff_status !== 'approved' || user.identity_assurance_required)) return '/staff/status';
   if (user.role === 'worker') return '/worker/dashboard';
-  if (user.role === 'auditor') return '/admin/staff';
+  if (user.role === 'admin' || user.role === 'auditor') return '/admin/staff';
   return '/care-team';
 }

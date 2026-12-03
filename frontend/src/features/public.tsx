@@ -9,7 +9,7 @@ import { Button, Checkbox, EmptyStateCard, FeatureCard, Field, LinkButton, Notic
 import { useI18n } from '../i18n';
 import { ServiceError, services } from '../integrations/api/services';
 import { useAuth } from '../components/AuthContext';
-import { publicStaffLinksVisible } from '../lib/access';
+import { homeFor, publicStaffLinksVisible } from '../lib/access';
 
 export function LandingPage() {
   const { t, text, language } = useI18n();
@@ -114,10 +114,18 @@ export function RegisterPage() {
 
 export function SignInPage() {
   const { text } = useI18n();
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!loading && user) navigate(homeFor(user));
+  }, [loading, user, navigate]);
+  if (loading) return <PublicShell><main className="inner-public"><div className="container">Checking your sign-in…</div></main></PublicShell>;
   return <PublicShell><main className="inner-public"><div className="container"><div className="signin-card">
     <h2>{text('Welcome back.', 'ಮತ್ತೆ ಸ್ವಾಗತ.')}</h2>
-    <p>{text('Sign in to your mother support space with your Google account.', 'ನಿಮ್ಮ Google ಖಾತೆಯೊಂದಿಗೆ ತಾಯಿಯ ಬೆಂಬಲ ಸ್ಥಳಕ್ಕೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.')}</p>
+    <p>{text('Mothers can continue with Google. Care-team members can sign in with their staff credentials.', 'ತಾಯಂದಿರು Google ಮೂಲಕ ಮುಂದುವರಿಯಬಹುದು. ಆರೈಕೆ ತಂಡದ ಸದಸ್ಯರು ಸಿಬ್ಬಂದಿ ವಿವರಗಳಿಂದ ಸೈನ್ ಇನ್ ಮಾಡಬಹುದು.')}</p>
     <a className="button button--primary button--wide" href="/api/auth/google/start">{text('Continue with Google', 'Google ಮೂಲಕ ಮುಂದುವರಿಸಿ')}</a>
+    <div className="signin-card__divider" aria-hidden="true"><span>{text('Care team', 'ಆರೈಕೆ ತಂಡ')}</span></div>
+    <CareTeamLoginForm />
   </div></div></main></PublicShell>;
 }
 
@@ -141,10 +149,14 @@ export function CareApplyPage({ initialCredentialsOpen = false }: { initialCrede
   const [busy, setBusy] = useState(false);
   const submit = async (event: React.FormEvent) => {
     event.preventDefault(); if (!consent || busy) return;
+    if (![fullName, email, organization, registrationBody, registrationNumber, area].every(value => value.trim())) {
+      setError(text('Complete each required field before submitting.', 'ಸಲ್ಲಿಸುವ ಮೊದಲು ಅಗತ್ಯವಿರುವ ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ.'));
+      return;
+    }
     setBusy(true); setError('');
     try {
-      const r = await services.professionalApply({ role, area, availability, consent, full_name: fullName,
-        email, organization, registration_body: registrationBody, registration_number: registrationNumber }, submissionKey);
+      const r = await services.professionalApply({ role, area: area.trim(), availability: availability.trim(), consent, full_name: fullName.trim(),
+        email: email.trim(), organization: organization.trim(), registration_body: registrationBody.trim(), registration_number: registrationNumber.trim() }, submissionKey);
       setResult(`${r.id} · ${r.status}`);
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not submit the application.'); }
     finally { setBusy(false); }
@@ -181,12 +193,16 @@ function CareTeamLoginForm() {
   const [busy, setBusy] = useState(false);
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (!email.trim() || !password) {
+      setError(text('Enter your work email and password.', 'ನಿಮ್ಮ ಕೆಲಸದ ಇಮೇಲ್ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ.'));
+      return;
+    }
     setError('');
     setBusy(true);
     try {
       await services.staffLogin(email.trim(), password);
       const user = await services.me();
-      window.location.assign(user.role === 'worker' ? '/worker/dashboard' : user.role === 'admin' || user.role === 'auditor' ? '/admin/staff' : '/care-team');
+      window.location.assign(homeFor(user));
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to sign in.');
     } finally {
@@ -195,7 +211,7 @@ function CareTeamLoginForm() {
   };
   return <form id="care-team-sign-in" className="form-grid" onSubmit={e => void submit(e)}>
     <h2>{text('Care-team sign in', 'ಆರೈಕೆ ತಂಡದ ಸೈನ್ ಇನ್')}</h2>
-    <Field label={text('Work email', 'ಕೆಲಸದ ಇಮೇಲ್')} type="email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} required />
+    <Field label={text('Work email', 'ಕೆಲಸದ ಇಮೇಲ್')} type="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" maxLength={254} value={email} onChange={e => setEmail(e.target.value)} required />
     <Field label={text('Password', 'ಪಾಸ್‌ವರ್ಡ್')} type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required />
     {error && <Notice tone="danger">{error}</Notice>}
     <Button type="submit" disabled={busy || !email.trim() || !password}>{busy ? text('Signing in…', 'ಸೈನ್ ಇನ್ ಆಗುತ್ತಿದೆ…') : text('Sign in to care team', 'ಆರೈಕೆ ತಂಡಕ್ಕೆ ಸೈನ್ ಇನ್')}</Button>
