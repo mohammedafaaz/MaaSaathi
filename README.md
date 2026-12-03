@@ -98,11 +98,31 @@ npm run dev
 npm run build
 ```
 
-## Project Goals
+## Shoaib – Phase 1 Contributions
 
-1. Improve awareness of postpartum health.
-2. Make maternal support accessible in regional languages.
-3. Strengthen ASHA worker-assisted follow-ups.
-4. Encourage timely healthcare referrals.
-5. Improve continuity of maternal care.
-6. Support communication between mothers and healthcare professionals.
+### Authentication and Role-Based Navigation
+
+Implemented frontend authentication and navigation improvements to support different user roles across the MaaSaathi platform.
+
+**Key Contributions:**
+
+- Added staff credential-based sign-in alongside Google sign-in.
+- Implemented role-based redirection after successful sign-in.
+- Added appropriate workspace navigation for mothers, workers, administrators and care-team members.
+- Improved care-team application form validation, including trimming and checking required fields.
+- Added role-home routing test coverage.
+- Updated the interface to display role-specific workspace labels.
+
+**Files Updated:**
+- `frontend/src/features/public.tsx`
+- `frontend/src/lib/access.ts`
+- `frontend/src/lib/access.test.ts`
+- `frontend/src/components/Shells.tsx`
+- `frontend/src/styles/globals.css`
+
+**Validation:**
+- Frontend production build completed successfully.
+- All 25 tests passed.
+- `git diff --check` completed without errors.
+
+**GitHub Contribution:** Pull Request #2 – Authentication and Role-Based Navigation.
