@@ -24,10 +24,13 @@ describe('route access', () => {
   });
   it('requires sign-in for workspaces', () => {
     expect(accessFor('/mother/home', null)).toBe('signin');
+    expect(accessFor('/mother/guide', null)).toBe('signin');
     expect(accessFor('/admin/staff', null)).toBe('signin');
   });
   it('separates mothers and staff', () => {
     expect(accessFor('/mother/talk', mother)).toBe('ok');
+    expect(accessFor('/mother/guide', mother)).toBe('ok');
+    expect(accessFor('/mother/guide', worker)).toBe('denied');
     expect(accessFor('/care-team', mother)).toBe('denied');
     expect(accessFor('/mother/talk', worker)).toBe('denied');
     expect(accessFor('/worker/dashboard', worker)).toBe('ok');

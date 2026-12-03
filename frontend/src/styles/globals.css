@@ -288,6 +288,31 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .staff-status-card .card-header { margin: 0; }
 .staff-status-card .card-header h2 { margin: 0; color: var(--berry-dark); font-size: 23px; }
 .staff-status-card .card-header p { margin-bottom: 0; }
+.postpartum-guide { display: grid; gap: 20px; }
+.postpartum-guide .section-heading { margin: 0; }
+.postpartum-guide__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.postpartum-guide__card { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-card); }
+.postpartum-guide__card--warning-signs { grid-column: 1 / -1; }
+.postpartum-guide__card summary { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 100px; padding: 18px; color: var(--ink); cursor: pointer; list-style: none; }
+.postpartum-guide__card summary::-webkit-details-marker { display: none; }
+.postpartum-guide__summary-copy { display: flex; align-items: flex-start; gap: 13px; min-width: 0; }
+.postpartum-guide__number { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 auto; border-radius: 13px; background: var(--rose-wash); color: var(--berry); font-size: 12px; font-weight: 800; }
+.postpartum-guide__summary-copy > span:last-child { display: grid; gap: 5px; }
+.postpartum-guide__summary-copy strong { color: var(--berry-dark); font-size: 17px; }
+.postpartum-guide__summary-copy small { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.postpartum-guide__card summary > svg { flex: 0 0 auto; color: var(--berry); transition: transform .16s ease; }
+.postpartum-guide__card[open] summary { border-bottom: 1px solid var(--border); background: var(--rose-wash); }
+.postpartum-guide__card[open] summary > svg { transform: rotate(180deg); }
+.postpartum-guide__points { display: grid; gap: 12px; margin: 0; padding: 18px 22px 20px 42px; color: var(--ink); font-size: 13px; line-height: 1.65; }
+.postpartum-guide__points li { padding-left: 3px; }
+.postpartum-guide__emergency { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px; border: 1px solid var(--rose-light); border-radius: 18px; background: var(--peach); }
+.postpartum-guide__emergency h2 { margin: 8px 0 4px; color: var(--berry-dark); font-size: 22px; }
+.postpartum-guide__emergency p { margin: 0; max-width: 650px; color: var(--muted); font-size: 13px; }
+.postpartum-guide__emergency .button { flex: 0 0 auto; }
+.postpartum-guide__sources { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 4px 2px; color: var(--muted); font-size: 11px; }
+.postpartum-guide__sources strong { color: var(--ink); }
+.postpartum-guide__sources a { color: var(--berry); text-decoration: underline; text-underline-offset: 3px; }
+.postpartum-guide__sources a:hover { color: var(--berry-dark); }
 
 /* Forms and document states */
 .form-card { padding: 30px; }
@@ -438,6 +463,10 @@ button:disabled { cursor: not-allowed; opacity: .58; }
   .worker-record { grid-template-columns: minmax(0, 1fr) auto; }
   .worker-record__meta { grid-column: 1; grid-row: 2; }
   .worker-record > .button { grid-column: 2; grid-row: 1 / span 2; }
+  .postpartum-guide__grid { grid-template-columns: 1fr; }
+  .postpartum-guide__card--warning-signs { grid-column: auto; }
+  .postpartum-guide__emergency { align-items: flex-start; flex-direction: column; }
+  .postpartum-guide__emergency .button { width: 100%; }
 }
 
 @media (max-width: 540px) {

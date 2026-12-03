@@ -264,6 +264,93 @@ Implemented dashboard interfaces and core workflows for mothers, ASHA workers an
 - Live backend integration for authenticated dashboard browser testing was not verified because the backend was unavailable during testing.
 - JoinCare application details are displayed after submission; persistent application-status retrieval is not yet supported by a dedicated lookup API.
 
+
+# Phase 2 – Core Implementation and Integration
+
+During Phase 2, the MaaSaathi team focused on transforming the initial frontend prototype into a functional maternal-care platform through backend development, frontend integration and postpartum educational support.
+
+## 1. Shoaib – Backend and Database Development
+
+**Implemented:**
+- Developed the FastAPI backend.
+- Integrated SQLite database using SQLAlchemy.
+- Implemented user management and staff roles.
+- Added secure session-based authentication and password hashing.
+- Implemented role-based authorization.
+- Developed mother profile creation and updating APIs.
+- Added postpartum recovery timeline and maternal check-in scheduling.
+- Implemented ASHA worker mother registration and retrieval.
+- Added follow-up creation and status management.
+- Implemented professional application submission, persistence, approval and rejection.
+- Added administrator initialization through environment variables.
+
+**Additional Deliverables:**
+- API documentation (`API.md`).
+- Environment configuration template (`.env.example`).
+- Backend automated tests.
+
+**Validation:**
+- 4 backend tests passed.
+- Python source compilation passed.
+
+## 2. Manju – Frontend and Backend Integration
+
+**Implemented:**
+- Integrated existing maternal-care dashboards with backend APIs.
+- Connected frontend workflows with backend services.
+- Worked on integrating mother profile and recovery information.
+- Integrated maternal check-in and recovery workflows.
+- Connected ASHA worker registration and follow-up workflows.
+- Worked on integrating JoinCare application functionality.
+- Improved frontend data handling and API communication.
+
+**Validation:**
+- Frontend production build passed.
+- Integration changes reviewed through Git.
+
+## 3. Afaaz – Postpartum Care Guide
+
+**Implemented:**
+- Developed an educational Postpartum Care Guide within the Mother Dashboard.
+- Added educational categories covering physical recovery, nutrition, breastfeeding and maternal mental wellness.
+- Added postpartum warning-sign information.
+- Implemented Kannada and English content.
+- Added expandable educational information cards.
+- Included emergency contact guidance.
+- Added medical safety disclaimers.
+
+**Validation:**
+- Production build: To be updated after implementation.
+- Component tests: To be updated after implementation.
+
+## Phase 2 Technology Stack
+
+**Backend**
+- Python
+- FastAPI
+- SQLAlchemy
+- SQLite
+
+**Frontend**
+- React
+- TypeScript
+- Vite
+- CSS
+
+**Security**
+- Signed session authentication
+- PBKDF2-SHA256 password hashing
+- Role-based authorization
+
+## Implementation Notes
+
+- Google OAuth requires provider credentials and is not yet available in the current backend implementation.
+- AI Companion and voice integration remain future development tasks.
+- SQLite is currently used for development and small deployments.
+- The Postpartum Care Guide provides educational information and does not replace professional medical care.
+- Further integration and testing are required before considering all workflows production-ready.
+
+
 ---
 
 ## Phase 2
