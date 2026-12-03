@@ -5,6 +5,7 @@ from datetime import date, datetime
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -35,6 +36,7 @@ from .schemas import (
     StaffLoginInput,
     WorkerMotherInput,
 )
+from .ai_api import MAX_REQUEST_BYTES, router as ai_router
 
 
 @asynccontextmanager
@@ -71,6 +73,23 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(ai_router)
+
+
+@app.middleware("http")
+async def limit_ai_request_size(request: Request, call_next):
+    if request.url.path == "/api/ai/conversation":
+        content_length = request.headers.get("content-length")
+        if content_length:
+            try:
+                if int(content_length) > MAX_REQUEST_BYTES:
+                    return JSONResponse(
+                        status_code=413,
+                        content={"detail": "Conversation request exceeds the configured size limit"},
+                    )
+            except ValueError:
+                return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length header"})
+    return await call_next(request)
 
 
 def permissions_for(user: User) -> list[str]:
@@ -116,7 +135,7 @@ def health():
 def capabilities():
     return {
         "data_mode": "real",
-        "ollama_model": os.getenv("MAASAATHI_OLLAMA_MODEL", ""),
+        "ollama_model": os.getenv("OLLAMA_MODEL") or os.getenv("MAASAATHI_OLLAMA_MODEL", "llama3.2"),
         "ollama_available": False,
         "sarvam_configured": bool(os.getenv("MAASAATHI_SARVAM_API_KEY")),
         "report_encryption_configured": bool(os.getenv("MAASAATHI_REPORT_ENCRYPTION_KEY")),
