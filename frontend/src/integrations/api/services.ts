@@ -25,6 +25,8 @@ export type CaseAudit = { action: string; actor: string; detail: string; created
 export type MotherProfile = { id: string; name: string; age: number | null; preferredLanguage: 'en' | 'kn'; deliveryDate?: string; contactMethod: string; consent: { storeReports: boolean; aiContact: boolean; professionalSharing: boolean }; demo_only: false };
 export type RecoveryEvent = { id: string; occurredAt: string; label: string; source: string; status: string; detail?: string };
 export type CheckinRecord = { id: string; scheduledFor: string; language: 'en' | 'kn'; status: string; demo_only: false };
+export type WorkerFollowUp = { id: string; dueDate: string; note: string; status: 'pending' | 'completed'; completedAt?: string | null };
+export type WorkerMother = { id: string; name: string; age: number; language: 'en' | 'kn'; deliveryDate: string; registeredAt: string; followUps: WorkerFollowUp[] };
 export type Health = { status: string; demo_only: boolean; data_mode?: 'demo' | 'real'; llm_configured: boolean; llm_live_verified: boolean; browser_speech_support: string };
 export type Capabilities = { data_mode: 'real'; ollama_model: string; ollama_available: boolean; sarvam_configured: boolean; report_encryption_configured: boolean };
 export type StaffRole = 'health_worker' | 'clinician' | 'lactation_professional' | 'care_coordinator' | 'admin' | 'auditor';
@@ -201,6 +203,16 @@ export const services = {
   scheduleCheckin: (scheduled_for: string, language: 'en' | 'kn') =>
     request<CheckinRecord>('/api/calls/schedule', { method: 'POST', body: json({ scheduled_for, language }) }),
   checkins: () => request<CheckinRecord[]>('/api/calls/schedule'),
+  workerMothers: {
+    list: () => request<WorkerMother[]>('/api/worker/mothers'),
+    get: (motherId: string) => request<WorkerMother>(`/api/worker/mothers/${encodeURIComponent(motherId)}`),
+    register: (input: { name: string; age: number; language: 'en' | 'kn'; delivery_date: string }) =>
+      request<WorkerMother>('/api/worker/mothers', { method: 'POST', body: json(input) }),
+    addFollowUp: (motherId: string, due_date: string, note: string) =>
+      request<WorkerFollowUp>(`/api/worker/mothers/${encodeURIComponent(motherId)}/followups`, { method: 'POST', body: json({ due_date, note }) }),
+    updateFollowUp: (motherId: string, followUpId: string, status: 'pending' | 'completed') =>
+      request<WorkerFollowUp>(`/api/worker/mothers/${encodeURIComponent(motherId)}/followups/${encodeURIComponent(followUpId)}`, { method: 'PATCH', body: json({ status }) }),
+  },
   workerEnrolDraft: (input: { reference: string; language: 'en' | 'kn'; contact_method: string; consent: boolean }) =>
     request<{ id: string; status: string; demo_only: false }>('/api/health-workers/enrolments', { method: 'POST', body: json(input) }),
   professionalApply: (input: { role: string; area: string; credentials?: string; availability: string; consent: boolean; full_name?: string; email?: string; organization?: string; registration_body?: string; registration_number?: string }, idempotencyKey?: string) =>
