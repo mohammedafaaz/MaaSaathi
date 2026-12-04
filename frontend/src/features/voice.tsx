@@ -6,6 +6,7 @@ import { Badge, Button, Notice, SelectField } from '../components/ui';
 import { CallOrb } from '../components/CallOrb';
 import { services, type LanguageCode, type VoiceMessage, type VoiceSession, type VoiceTurn } from '../integrations/api/services';
 import { splitSentences, calculateRms, getAdaptiveThreshold, isEndOfTurn, formatLatency } from '../lib/voiceAudio';
+import { AICompanion } from './ai-companion';
 
 const SESSION_ID = 'maasaathi-voice-session';
 const GREETING_KEY = 'maasaathi-voice-greeting';
@@ -651,6 +652,8 @@ export function ConnectedTalkPage() {
         title={text('A place to be heard.', 'ನಿಮ್ಮ ಮಾತು ಕೇಳುವ ಸ್ಥಳ.')}
         description={text('Real-time conversational audio with voice activity detection, natural pauses, and instant interruption support.', 'ಧ್ವನಿ ಪತ್ತೆಹಚ್ಚುವಿಕೆ ಮತ್ತು ನೈಜ-ಸಮಯದ ಸಂಭಾಷಣೆಯೊಂದಿಗೆ ಮಾತನಾಡಿ.')}
       />
+
+      <AICompanion />
 
       <div className="workspace-grid">
         <div className="grid-span-8">
