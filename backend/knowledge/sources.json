@@ -1,0 +1,65 @@
+[
+  {
+    "source_id": "WHO_POSTNATAL_001",
+    "title": "WHO recommendations on maternal and newborn care for a positive postnatal experience",
+    "organisation": "World Health Organization",
+    "url": "https://www.who.int/publications/i/item/9789240045989",
+    "topics": ["postpartum recovery", "postnatal follow-up", "rest", "family support"],
+    "publication_year": 2022,
+    "accessed_on": "2026-12-04"
+  },
+  {
+    "source_id": "NHM_MAA_001",
+    "title": "Operational Guidelines for the Mothers' Absolute Affection (MAA) Programme",
+    "organisation": "National Health Mission, Himachal Pradesh",
+    "url": "https://nhm.hp.gov.in/storage/app/media/Operational_Guidelines-MAA.pdf",
+    "topics": ["breastfeeding", "breastfeeding counselling", "family support"],
+    "publication_year": null,
+    "accessed_on": "2026-12-04"
+  },
+  {
+    "source_id": "UNICEF_MATNUT_001",
+    "title": "Maternal nutrition",
+    "organisation": "UNICEF",
+    "url": "https://www.unicef.org/nutrition/maternal",
+    "topics": ["maternal nutrition", "breastfeeding nutrition", "postnatal nutrition"],
+    "publication_year": null,
+    "accessed_on": "2026-12-04"
+  },
+  {
+    "source_id": "WHO_PERINATAL_MH_001",
+    "title": "Perinatal mental health",
+    "organisation": "World Health Organization",
+    "url": "https://www.who.int/teams/mental-health-and-substance-use/promotion-prevention/perinatal-mental-health",
+    "topics": ["maternal emotional well-being", "perinatal mental health", "mental health support"],
+    "publication_year": null,
+    "accessed_on": "2026-12-04"
+  },
+  {
+    "source_id": "CDC_WARNING_SIGNS_001",
+    "title": "Urgent Maternal Warning Signs and Symptoms",
+    "organisation": "Centers for Disease Control and Prevention",
+    "url": "https://www.cdc.gov/hearher/maternal-warning-signs/index.html",
+    "topics": ["postpartum warning signs", "urgent professional care"],
+    "publication_year": 2024,
+    "accessed_on": "2026-12-04"
+  },
+  {
+    "source_id": "NHS_CSECTION_001",
+    "title": "Recovery after a caesarean section",
+    "organisation": "National Health Service",
+    "url": "https://www.nhs.uk/tests-and-treatments/caesarean-section/recovery/",
+    "topics": ["caesarean recovery", "wound care", "postpartum recovery"],
+    "publication_year": null,
+    "accessed_on": "2026-12-04"
+  },
+  {
+    "source_id": "WHO_BREASTFEEDING_001",
+    "title": "Breastfeeding",
+    "organisation": "World Health Organization",
+    "url": "https://www.who.int/health-topics/breastfeeding",
+    "topics": ["breastfeeding education", "breastfeeding support", "infant feeding"],
+    "publication_year": null,
+    "accessed_on": "2026-12-04"
+  }
+]
