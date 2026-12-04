@@ -6,44 +6,65 @@ MaaSaathi is a digital maternal healthcare support platform designed to assist m
 
 The platform aims to bridge the gap between mothers, ASHA workers and healthcare professionals through accessible technology, AI-assisted support and coordinated care.
 
+Our goal is to make postpartum care more accessible, personalised and continuous through digital tools, AI-assisted educational support and coordinated maternal healthcare services.
+
+---
+
 ## Problem Statement
 
-Childbirth does not mark the end of a mother's healthcare journey. After delivery, mothers experience physical, emotional and psychological challenges that often go unnoticed due to limited awareness, inadequate follow-ups and lack of continuous support.
+Childbirth does not mark the end of a mother's healthcare journey. After delivery, mothers experience physical, emotional and psychological challenges that often go unnoticed due to limited awareness, inadequate follow-ups and a lack of continuous support.
 
-MaaSaathi aims to make postpartum care more accessible, personalised and continuous.
+Many mothers do not receive sufficient guidance or follow-up assistance during postpartum recovery.
+
+MaaSaathi aims to address these gaps by providing a platform that connects mothers, ASHA workers and healthcare professionals while supporting mothers throughout their recovery journey.
+
+---
 
 ## Key Features
 
 - **Mother Dashboard:** Postpartum recovery tracking and maternal support.
-- **AI Companion:** AI-assisted conversations and guidance.
-- **Voice Interaction:** Accessible voice-based communication.
-- **Multilingual Support:** Kannada and English language accessibility.
-- **ASHA Worker Portal:** Mother registration and follow-up coordination.
-- **JoinCare Portal:** Healthcare professional and care-team coordination.
-- **Recovery Tracking:** Monitoring postpartum recovery progress.
+- **AI Companion:** Text-based AI conversations for general postpartum educational information.
+- **Voice Interaction:** Voice-based communication features.
+- **Multilingual Interface:** English and Kannada language support.
+- **ASHA Worker Portal:** Mother registration, follow-up scheduling and coordination.
+- **JoinCare Portal:** Healthcare professional applications and care-team coordination.
+- **Postpartum Care Guide:** Educational information about physical recovery, nutrition, breastfeeding and maternal mental wellness.
+- **Recovery Tracking:** Monitoring postpartum recovery progress and follow-up information.
 - **Care Coordination:** Connecting mothers with appropriate healthcare support.
-- **User Authentication:** Email/password-based registration and sign-in.
-- **Remember Me:** Persistent sign-in sessions when enabled, subject to backend session support.
+- **User Authentication:** Email/password registration and sign-in.
+- **Remember Me:** Persistent sign-in sessions when enabled.
 
-## Authentication
+---
 
-MaaSaathi is transitioning to a standard email/password authentication system.
+## Authentication and Security
 
-Planned authentication features:
+MaaSaathi uses traditional email/password authentication.
 
-- User registration with required personal details.
-- Sign-in using email and password.
-- Password confirmation during registration.
-- Remember Me option for persistent sessions.
+### Authentication Features
+
+- Mother account registration.
+- Email/password sign-in.
+- Password validation.
+- Remember Me option.
 - Secure session-based authentication.
-- Role-based redirection after successful sign-in.
+- Role-based access control.
+- Role-specific navigation.
 - Sign-out functionality.
 
-Google sign-in is being removed from the authentication interface.
+### Security Implementation
 
-**Important:** Public registration must not allow users to assign themselves privileged roles such as administrator or auditor. Healthcare professionals must follow the JoinCare application and approval process.
+- Password hashing using PBKDF2-SHA256.
+- Signed session authentication.
+- HttpOnly session cookies.
+- Role-based authorization.
+- Staff application and approval workflow.
+- AI consent verification before accessing the AI Companion.
 
-*Registration and Remember Me are under implementation. Their availability depends on the corresponding backend API and session-cookie support.*
+Public registration creates mother accounts only. Users cannot assign themselves administrator, auditor or privileged healthcare staff roles.
+
+Google OAuth is not configured in the current backend. The Google sign-in option has been removed from the authentication interface.
+
+---
 
 ## Technology Stack
 
@@ -52,18 +73,31 @@ Google sign-in is being removed from the authentication interface.
 - TypeScript
 - Vite
 - CSS
+- Vitest
+- React Testing Library
 
 ### Backend
 - Python
 - FastAPI
 - SQLAlchemy
 - SQLite
+- HTTPX
+- Pydantic
 
-### Planned / Integrated Services
-- AI-powered assistance
-- Voice processing
-- Database services
-- Backend API integration
+### AI Integration
+- Ollama
+- Local Large Language Models
+- REST API communication
+- AI response safety handling
+
+### Development and Testing
+- Git
+- GitHub
+- npm
+- pytest
+- Vitest
+
+---
 
 ## Project Structure
 
@@ -72,29 +106,54 @@ MaaSaathi/
 │
 ├── README.md
 │
+├── docs/
+│   └── AI_MODEL_EVALUATION.md
+│
 ├── backend/
-│   ├── main.py
-│   ├── database.py
-│   ├── models.py
-│   ├── schemas.py
-│   ├── auth.py
-│   ├── test_api.py
+│   ├── .env.example
 │   ├── API.md
-│   └── requirements.txt
+│   ├── requirements.txt
+│   │
+│   ├── app/
+│   │   ├── __init__.py
+│   │   ├── main.py
+│   │   ├── auth.py
+│   │   ├── database.py
+│   │   ├── models.py
+│   │   ├── schemas.py
+│   │   ├── ai_api.py
+│   │   ├── ai_service.py
+│   │   └── ai_safety.py
+│   │
+│   └── tests/
+│       └── test_api.py
 │
 └── frontend/
     ├── public/
     ├── src/
     │   ├── components/
-    │   ├── pages/
     │   ├── features/
+    │   │   ├── ai-companion.tsx
+    │   │   ├── ai-companion.test.tsx
+    │   │   ├── postpartum-guide.tsx
+    │   │   ├── postpartum-guide.test.tsx
+    │   │   └── worker-mothers.tsx
+    │   │
+    │   ├── integrations/
+    │   │   └── api/
+    │   │       └── services.ts
+    │   │
+    │   ├── lib/
     │   ├── styles/
     │   ├── App.tsx
     │   └── main.tsx
     │
     ├── package.json
+    ├── package-lock.json
     └── vite.config.ts
 ```
+
+---
 
 ## Getting Started
 
@@ -102,89 +161,149 @@ MaaSaathi/
 
 - Node.js
 - npm
-- Python
+- Python 3
 - Git
+- Ollama (for local AI generation)
 
-### Frontend Installation
-
-Clone the repository:
+### 1. Clone the Repository
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone https://github.com/mohammedafaaz/MaaSaathi.git
 ```
 
-Navigate to the frontend directory:
+Navigate into the project:
 
 ```bash
+cd MaaSaathi
+```
+
+### 2. Backend Installation
+
+Navigate to the backend directory:
+
+```bash
+cd backend
+```
+
+Create a virtual environment:
+
+```powershell
+python -m venv venv
+```
+
+Activate the environment:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```powershell
+pip install -r requirements.txt
+```
+
+Start the FastAPI backend:
+
+```powershell
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+The backend will be available at:
+
+`http://127.0.0.1:8000`
+
+### 3. Frontend Installation
+
+Open another terminal:
+
+```powershell
 cd MaaSaathi/frontend
 ```
 
 Install dependencies:
 
-```bash
+```powershell
 npm install
 ```
 
-Start the development server:
+Start the frontend:
 
-```bash
+```powershell
 npm run dev
 ```
 
-### Backend Installation
+The frontend will be available at:
 
-Navigate to the backend directory:
+`http://127.0.0.1:3000`
 
-```bash
-cd ../backend
-```
+The Vite development configuration proxies API requests to the local FastAPI backend.
 
-Create a virtual environment:
+### 4. Ollama Configuration
 
-```bash
-python -m venv venv
-```
-
-Activate it on Windows:
+Start Ollama and check installed models:
 
 ```powershell
-.\venv\Scripts\Activate
+ollama --version
+ollama list
 ```
 
-Install the dependencies:
+The backend supports these configuration variables:
 
-```bash
-pip install -r requirements.txt
+```env
+OLLAMA_BASE_URL=http://127.0.0.1:11434
+OLLAMA_MODEL=llama3.2
+OLLAMA_TIMEOUT_SECONDS=30
+OLLAMA_MAX_REQUEST_BYTES=16384
 ```
 
-Start the backend server using the project's configured FastAPI entry point.
+Set `OLLAMA_MODEL` to the name of an installed model before starting the backend.
 
-Refer to `backend/API.md` for available API endpoints and configuration details.
+**Model evaluation note:** The locally tested `qwen2.5:3b` model did not pass the minimum language and safety evaluation. No model from the tested local installation is currently recommended for maternal-care deployment.
 
-### Production Build
+Refer to `docs/AI_MODEL_EVALUATION.md` for the evaluation results.
+
+### 5. Production Build
 
 From the frontend directory:
 
-```bash
+```powershell
 npm run build
 ```
+
+### 6. Automated Tests
+
+Backend tests:
+
+```powershell
+python -m pytest backend/tests -v
+```
+
+Frontend tests:
+
+```powershell
+cd frontend
+npm test
+```
+
+Refer to `backend/API.md` for API endpoint documentation and `backend/.env.example` for backend configuration options.
 
 ---
 
 # Team Contributions
 
-## Phase 1
+## Phase 1 – Frontend Foundation and Role-Based Dashboards
 
-### Manju – Frontend Foundation
+### 1. Manju – Frontend Foundation
+
+**Contributions:**
 
 - Created the initial README and frontend project structure.
 - Established the basic interface and frontend foundation for MaaSaathi.
 
-### Shoaib – Authentication and Role-Based Navigation
+### 2. Shoaib – Authentication and Role-Based Navigation
 
-Implemented the initial frontend authentication and navigation improvements to support different user roles.
-
-**Key Contributions:**
+**Contributions:**
 
 - Added staff credential-based sign-in alongside the initial Google sign-in option.
 - Implemented role-based redirection after successful sign-in.
@@ -194,6 +313,7 @@ Implemented the initial frontend authentication and navigation improvements to s
 - Updated the interface to display role-specific workspace labels.
 
 **Files Updated:**
+
 - `frontend/src/features/public.tsx`
 - `frontend/src/lib/access.ts`
 - `frontend/src/lib/access.test.ts`
@@ -201,17 +321,17 @@ Implemented the initial frontend authentication and navigation improvements to s
 - `frontend/src/styles/globals.css`
 
 **Validation:**
-- Frontend production build completed successfully.
-- All 25 tests passed.
+
+- Frontend production build passed.
+- 25 automated tests passed.
 - `git diff --check` completed without errors.
 
 **GitHub Contribution:** Pull Request #2 – Authentication and Role-Based Navigation.
 
-### Afaaz – Dashboard Development
+### 3. Afaaz – Role-Based Maternal Care Dashboards
 
-Implemented dashboard interfaces and core workflows for mothers, ASHA workers and healthcare professionals.
+**Mother Dashboard:**
 
-**1. Mother Dashboard**
 - Personalized maternal dashboard with postpartum recovery overview.
 - Recovery progress cards and timeline updates.
 - Saved check-ins and wellness information.
@@ -219,230 +339,406 @@ Implemented dashboard interfaces and core workflows for mothers, ASHA workers an
 - Emergency contact information (112).
 - English and Kannada language support.
 
-**2. ASHA Worker Dashboard**
+**ASHA Worker Dashboard:**
+
 - Registered mothers overview and dashboard statistics.
 - Mother search and filtering.
 - Individual mother profile details.
 - Mother registration with form validation.
 - Follow-up scheduling and status updates.
-- Synthetic local demo records for demonstration.
+- Synthetic local demonstration records.
 
-**3. JoinCare Dashboard**
+**JoinCare Dashboard:**
+
 - Healthcare professional application confirmation.
 - Professional details and application reference.
 - Application status and verification information.
 - Clear next steps for applicants.
 
-**4. Integration and Testing**
+**Integration and Testing:**
+
 - Added worker dashboard navigation and routes.
 - Added dashboard-related access-control tests.
 - Preserved existing authentication and role checks.
 - Integrated existing frontend API services where available.
 
 **Files Created:**
+
 - `worker-mothers.tsx`
 - `worker-demo.ts`
 - `worker-demo.test.ts`
 
-**Files Modified:**
-- `App.tsx`
-- `Shells.tsx`
-- `mother.tsx`
-- `public.tsx`
-- `staff-status.tsx`
-- `access.test.ts`
-- `globals.css`
+**Validation:**
 
-**Validation Results:**
-- Production build: Passed.
-- Automated tests: 27 passed across 5 test files.
-- Git diff check: Passed.
+- Production build passed.
+- 27 automated tests passed across 5 test files.
+- `git diff --check` passed.
 - JoinCare application flow tested at a 390px mobile viewport.
 
 **Implementation Notes:**
-- ASHA worker records and follow-up workflows currently use synthetic local demo data.
-- Live backend integration for authenticated dashboard browser testing was not verified because the backend was unavailable during testing.
-- JoinCare application details are displayed after submission; persistent application-status retrieval is not yet supported by a dedicated lookup API.
 
-
-# Phase 2 – Core Implementation and Integration
-
-During Phase 2, the MaaSaathi team focused on transforming the initial frontend prototype into a functional maternal-care platform through backend development, frontend integration and postpartum educational support.
-
-## 1. Shoaib – Backend and Database Development
-
-**Implemented:**
-- Developed the FastAPI backend.
-- Integrated SQLite database using SQLAlchemy.
-- Implemented user management and staff roles.
-- Added secure session-based authentication and password hashing.
-- Implemented role-based authorization.
-- Developed mother profile creation and updating APIs.
-- Added postpartum recovery timeline and maternal check-in scheduling.
-- Implemented ASHA worker mother registration and retrieval.
-- Added follow-up creation and status management.
-- Implemented professional application submission, persistence, approval and rejection.
-- Added administrator initialization through environment variables.
-
-**Additional Deliverables:**
-- API documentation (`API.md`).
-- Environment configuration template (`.env.example`).
-- Backend automated tests.
-
-**Validation:**
-- 4 backend tests passed.
-- Python source compilation passed.
-
-## 2. Manju – Frontend and Backend Integration
-
-**Implemented:**
-- Integrated existing maternal-care dashboards with backend APIs.
-- Connected frontend workflows with backend services.
-- Worked on integrating mother profile and recovery information.
-- Integrated maternal check-in and recovery workflows.
-- Connected ASHA worker registration and follow-up workflows.
-- Worked on integrating JoinCare application functionality.
-- Improved frontend data handling and API communication.
-
-**Validation:**
-- Frontend production build passed.
-- Integration changes reviewed through Git.
-
-## 3. Afaaz – Postpartum Care Guide
-
-**Implemented:**
-- Developed an educational Postpartum Care Guide within the Mother Dashboard.
-- Added educational categories covering physical recovery, nutrition, breastfeeding and maternal mental wellness.
-- Added postpartum warning-sign information.
-- Implemented Kannada and English content.
-- Added expandable educational information cards.
-- Included emergency contact guidance.
-- Added medical safety disclaimers.
-
-**Validation:**
-- Production build: To be updated after implementation.
-- Component tests: To be updated after implementation.
-
-## Phase 2 Technology Stack
-
-**Backend**
-- Python
-- FastAPI
-- SQLAlchemy
-- SQLite
-
-**Frontend**
-- React
-- TypeScript
-- Vite
-- CSS
-
-**Security**
-- Signed session authentication
-- PBKDF2-SHA256 password hashing
-- Role-based authorization
-
-## Implementation Notes
-
-- Google OAuth requires provider credentials and is not yet available in the current backend implementation.
-- AI Companion and voice integration remain future development tasks.
-- SQLite is currently used for development and small deployments.
-- The Postpartum Care Guide provides educational information and does not replace professional medical care.
-- Further integration and testing are required before considering all workflows production-ready.
-
+- ASHA worker records and follow-up workflows use synthetic local demonstration data.
+- Live authenticated dashboard browser testing was not verified during the initial implementation because the backend was unavailable.
+- Persistent JoinCare application-status retrieval was not supported by a dedicated lookup API at that stage.
 
 ---
 
-## Phase 2
+## Phase 2 – Backend Development and Frontend Integration
 
-### Shoaib – Backend Development and API Integration
+### 1. Shoaib – Backend and Database Development
 
-Implemented the initial FastAPI backend and database services for MaaSaathi.
-
-**Key Contributions:**
+**Contributions:**
 
 - Developed the FastAPI backend.
 - Integrated SQLite using SQLAlchemy.
 - Created database models for users, staff roles, mothers, follow-ups and professional applications.
 - Implemented session-based authentication.
-- Added staff login and logout functionality.
+- Added secure password hashing.
 - Implemented role-based authorization for mothers and workers.
-- Added mother profile creation and updating.
+- Added mother profile creation and updating APIs.
 - Implemented postpartum recovery timeline and check-in scheduling endpoints.
 - Added ASHA worker mother registration and retrieval endpoints.
 - Implemented follow-up creation and status updates.
-- Added professional application submission and approval/rejection workflows.
-- Implemented initial administrator account seeding through environment variables.
-- Added API documentation and environment configuration examples.
+- Added professional application submission, persistence, approval and rejection workflows.
+- Implemented administrator account initialization through environment variables.
 
-**Backend Files Updated:**
-- `main.py`
-- `database.py`
-- `models.py`
-- `schemas.py`
-- `auth.py`
-- `test_api.py`
-- `API.md`
-- `requirements.txt`
-- `.gitignore`
+**Additional Deliverables:**
+
+- Backend API documentation.
+- Environment configuration template.
+- Backend automated tests.
 
 **Validation:**
-- Backend API tests passed.
+
+- Initial backend API tests passed.
 - Python compilation passed.
 - Frontend production build passed.
-- `git diff --check` completed successfully.
 
-**Implementation Notes:**
-- SQLite is currently used for development and smaller deployments.
-- Google OAuth provider integration is not available in the current backend.
-- AI and voice services, report storage, invitations and detailed audit APIs are not yet implemented.
-- A database migration framework has not yet been added.
+### 2. Manju – Frontend and Backend Integration
 
-### Manju – Frontend and Backend Integration
+**Contributions:**
 
-Working on connecting the existing frontend workflows with the FastAPI backend.
+- Integrated maternal-care dashboards with backend APIs.
+- Connected frontend workflows with backend services.
+- Integrated mother profile and recovery-related functionality.
+- Connected maternal check-in and recovery workflows.
+- Integrated ASHA worker registration and follow-up workflows.
+- Worked on JoinCare application integration.
+- Replaced the Google authentication interface with traditional email/password authentication.
+- Implemented mother registration and sign-in interfaces.
+- Added Remember Me functionality.
+- Maintained role-based navigation and access control.
 
-**Key Responsibilities:**
+**Authentication Details:**
 
-- Integrating dashboard workflows with backend APIs.
-- Connecting maternal profile and recovery-related functionality.
-- Integrating ASHA worker registration and follow-up workflows.
-- Connecting JoinCare application functionality.
-- Replacing the Google authentication interface with standard email/password authentication.
-- Implementing user registration and sign-in interfaces.
-- Adding a Remember Me option for persistent sessions.
-- Maintaining role-based navigation and access control.
-
-**Authentication Update – In Progress:**
-
-- Email/password registration.
+- Public mother registration.
 - Email/password sign-in.
-- Password confirmation and form validation.
-- Remember Me functionality.
-- Secure session handling through backend support.
-- Removal of Google sign-in from the user interface.
+- Password validation.
+- Session-based authentication.
+- Persistent session cookie when Remember Me is enabled.
+- Role-based redirection.
+- Sign-out functionality.
 
-*The registration endpoint and persistent session behavior must be verified with the backend before these features are marked as complete.*
+### 3. Afaaz – Postpartum Care Guide
 
-### Afaaz – Additional Maternal Care Features
+**Contributions:**
 
-Additional maternal education and support features can be documented here once implementation and testing are completed.
+- Developed an educational Postpartum Care Guide within the maternal-care experience.
+- Added physical recovery information.
+- Added postpartum nutrition guidance.
+- Added breastfeeding education.
+- Added maternal mental wellness information.
+- Added postpartum warning-sign information.
+- Implemented English and Kannada content.
+- Added expandable educational information sections.
+- Included emergency contact guidance.
+- Added medical safety disclaimers.
+
+**Files:**
+
+- `frontend/src/features/postpartum-guide.tsx`
+- `frontend/src/features/postpartum-guide.test.tsx`
+
+**Implementation Note:**
+
+The guide provides general educational information and does not replace professional medical advice, diagnosis or treatment.
 
 ---
 
-## Project Status and Future Scope
+## Phase 3 – AI Companion and Local Model Integration
 
-MaaSaathi is being developed incrementally, with the frontend foundation, role-based dashboards and initial backend services implemented.
+Phase 3 focuses on introducing AI-assisted postpartum educational support through a local Ollama integration and an interactive text-based AI Companion.
 
-**Current development priorities:**
+### 1. Shoaib – Ollama Backend Integration
 
-- Complete email/password registration and authentication.
-- Verify persistent session functionality.
-- Complete frontend-backend integration.
+**Contributions:**
+
+- Implemented a configurable Ollama chat service.
+- Integrated Ollama with the existing FastAPI backend.
+- Added the maternal AI conversation endpoint.
+- Implemented authenticated mother-session requirements.
+- Added AI consent verification.
+- Implemented bounded conversation context.
+- Ensured conversation content is not persisted by the AI conversation endpoint.
+- Added request-size and input validation.
+- Implemented timeout handling.
+- Added unavailable-model and invalid-response handling.
+- Added emergency escalation handling.
+- Added diagnosis and medication-related refusal handling.
+- Implemented AI response filtering and medical-care disclaimers.
+- Added a typed frontend API client method.
+- Updated backend API documentation.
+
+**Backend Files Added:**
+
+- `backend/app/ai_api.py`
+- `backend/app/ai_service.py`
+- `backend/app/ai_safety.py`
+
+**Backend Files Updated:**
+
+- `backend/app/main.py`
+- `backend/API.md`
+- `backend/.env.example`
+- `backend/tests/test_api.py`
+
+**API Endpoint:**
+
+`POST /api/ai/conversation`
+
+The endpoint requires an authenticated mother session with AI consent enabled.
+
+**Validation:**
+
+- 12 backend tests passed.
+- Python compilation passed.
+- Frontend production build passed.
+- Tests covered generated responses, unavailable Ollama, missing models, timeouts, invalid and oversized requests, authentication, consent and safety handling.
+
+**Implementation Limitation:**
+
+Live Ollama generation was not tested in Shoaib's environment. Backend generation was tested using mocked HTTP responses.
+
+**GitHub Contribution:** Pull Request #8 – Ollama Maternal Conversation API.
+
+### 2. Manju – AI Companion Frontend and Model Evaluation
+
+**Contributions:**
+
+- Developed the text-based MaaSaathi AI Companion interface.
+- Integrated the frontend with the existing FastAPI AI conversation endpoint.
+- Added user and AI message display.
+- Implemented loading indicators.
+- Added error handling and retry functionality.
+- Added conversation reset functionality.
+- Implemented bounded, in-memory conversation context.
+- Added English and Kannada interface labels.
+- Added AI consent and authentication checks.
+- Added emergency response display and user-initiated 112 calling.
+- Displayed medical-care disclaimers.
+- Added responsive styling.
+- Added automated frontend component tests.
+
+**Model Evaluation:**
+
+- Inspected the locally available Ollama environment.
+- Evaluated the installed `qwen2.5:3b` model.
+- Prepared 20 synthetic postpartum-related evaluation prompts.
+- Evaluated English and Kannada responses.
+- Examined response quality, language consistency, latency and safety behaviour.
+- Documented limitations and model suitability.
+
+**Evaluation Findings:**
+
+- Only one model was available for testing, so a multi-model comparison was not possible.
+- English responses showed inconsistent quality.
+- None of the 10 Kannada responses passed the usability evaluation.
+- Some responses contained unsupported claims or language mismatches.
+- No model from the tested installation was recommended for maternal-care deployment.
+
+**Documentation:**
+
+`docs/AI_MODEL_EVALUATION.md`
+
+This evaluation is an engineering assessment, not clinical validation.
+
+**Testing Coverage:**
+
+- Message submission and response display.
+- Loading states.
+- Retry behaviour.
+- Authentication and AI consent restrictions.
+- Emergency response display.
+- Kannada interface rendering.
+- Conversation reset.
+- Prevention of browser-side conversation persistence.
+
+**GitHub Contribution:** Pull Request #9 – AI Companion Frontend and Model Evaluation.
+
+### 3. Afaaz – Maternal Healthcare Knowledge Base
+
+**Phase 3 Work – In Progress**
+
+The planned contribution is to develop a source-backed maternal healthcare knowledge base for future AI-assisted information retrieval.
+
+**Planned Deliverables:**
+
+- Verified maternal-health source registry.
+- English postpartum FAQ content.
+- Kannada postpartum FAQ content.
+- Knowledge-base validation utility.
+- Automated validation tests.
+- Knowledge-base documentation.
+
+**Planned Topics:**
+
+- Physical postpartum recovery.
+- Nutrition and hydration.
+- Breastfeeding education.
+- Maternal emotional well-being.
+- Postpartum follow-ups.
+- General warning signs.
+- Professional healthcare support.
+
+All educational content will require appropriate source verification and clinical/language review.
+
+*These Phase 3 contributions will be marked as completed after implementation, testing and Pull Request review.*
+
+---
+
+## AI Implementation Architecture
+
+```text
+             MOTHER
+                |
+                v
+       MaaSaathi Frontend
+                |
+                v
+        AI Companion UI
+                |
+                v
+          FastAPI Backend
+                |
+                v
+       Authentication & Consent
+                |
+                v
+          AI Safety Layer
+                |
+                v
+        Ollama Chat Service
+                |
+                v
+         Local AI Model
+                |
+                v
+        AI-generated Response
+                |
+                v
+          MOTHER
+```
+
+The frontend communicates with Ollama only through the MaaSaathi backend.
+
+The current AI conversation endpoint does not yet retrieve information from Afaaz's planned knowledge base. Knowledge retrieval integration is a future development task.
+
+---
+
+## AI Safety and Privacy
+
+MaaSaathi's AI Companion is designed for general educational support.
+
+Implemented safeguards include:
+
+- Authenticated mother-session requirement.
+- Explicit AI consent requirement.
+- Bounded message and conversation-context lengths.
+- Request-size limits.
+- Emergency keyword escalation.
+- Diagnosis and medication-related refusal handling.
+- Unsafe response filtering.
+- Medical-care disclaimers.
+- No conversation-content persistence by the AI conversation endpoint.
+- In-memory frontend conversation context.
+
+**Important:** These safeguards reduce some risks but do not guarantee medically accurate or clinically safe AI responses.
+
+MaaSaathi does not replace qualified healthcare professionals, clinical diagnosis, treatment or emergency medical services.
+
+---
+
+## Current Project Status
+
+| Component | Status |
+|---|---|
+| Frontend foundation | Completed |
+| Mother Dashboard | Implemented |
+| ASHA Worker Dashboard | Implemented |
+| JoinCare Portal | Implemented |
+| Email/password authentication | Implemented |
+| Backend API and database | Implemented |
+| Postpartum Care Guide | Implemented |
+| Ollama backend integration | Implemented |
+| AI conversation endpoint | Implemented |
+| AI Companion frontend | Implemented |
+| Local model evaluation | Completed |
+| Maternal knowledge base | In progress |
+| Knowledge-base retrieval integration | Planned |
+| Clinician-led AI validation | Pending |
+
+### Important AI Model Limitation
+
+The locally tested `qwen2.5:3b` model did not demonstrate sufficient Kannada response quality or consistent safety behaviour for maternal-care conversations.
+
+No model from the tested local installation is currently recommended for deployment.
+
+Further model evaluation and qualified clinical and Kannada-language review are required before relying on AI-generated maternal-health information.
+
+---
+
+## Future Scope
+
+- Complete the bilingual maternal healthcare knowledge base.
+- Integrate source-backed knowledge retrieval.
+- Evaluate additional local AI models.
+- Improve Kannada language response quality.
+- Conduct clinician-reviewed AI safety evaluation.
 - Improve postpartum recovery tracking.
-- Integrate AI-assisted maternal support.
-- Develop voice-based interaction.
-- Expand multilingual accessibility.
-- Strengthen healthcare professional and ASHA worker coordination.
+- Expand voice-based interaction.
+- Strengthen ASHA worker and healthcare professional coordination.
+- Improve deployment and database scalability.
+- Conduct broader integration and usability testing.
 
-**Note:** MaaSaathi is intended as a maternal support platform and does not replace professional medical consultation, diagnosis or emergency healthcare services.
+---
+
+## Documentation
+
+- `README.md` – Project overview and contribution history.
+- `backend/API.md` – Backend API documentation.
+- `backend/.env.example` – Backend configuration template.
+- `docs/AI_MODEL_EVALUATION.md` – Local Ollama model evaluation report.
+
+---
+
+## GitHub Contributions
+
+| Phase | Member | Contribution | Pull Request |
+|---|---|---|---|
+| Phase 1 | Manju | Frontend foundation | — |
+| Phase 1 | Shoaib | Authentication and navigation | #2 |
+| Phase 1 | Afaaz | Maternal care dashboards | — |
+| Phase 2 | Shoaib | Backend and database development | — |
+| Phase 2 | Manju | Authentication and frontend-backend integration | — |
+| Phase 2 | Afaaz | Postpartum Care Guide | — |
+| Phase 3 | Shoaib | Ollama backend integration | #8 |
+| Phase 3 | Manju | AI Companion and model evaluation | #9 |
+| Phase 3 | Afaaz | Maternal healthcare knowledge base | In progress |
+
+**Repository:** https://github.com/mohammedafaaz/MaaSaathi
+
+---
+
+## Disclaimer
+
+MaaSaathi is a maternal healthcare support and educational platform. Its AI-generated information is not a substitute for professional medical consultation, clinical diagnosis, treatment or emergency healthcare services.
