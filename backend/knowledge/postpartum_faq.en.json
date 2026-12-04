@@ -1,0 +1,98 @@
+[
+  {
+    "id": "FAQ001",
+    "category": "recovery",
+    "question": "What can I expect during postpartum recovery?",
+    "answer": "Recovery after birth can be different for each person. Postnatal care should offer information, reassurance and support for both physical and emotional well-being. Contact your maternity care team about symptoms or changes that worry you.",
+    "source_ids": ["WHO_POSTNATAL_001"],
+    "review_status": "pending_clinical_review"
+  },
+  {
+    "id": "FAQ002",
+    "category": "nutrition",
+    "question": "What should I eat after giving birth?",
+    "answer": "Choose a varied, nourishing diet using foods available to you, such as vegetables, fruit, grains and pulses. Nutritional needs differ from person to person. Ask a health worker for individual advice if you have dietary restrictions or are unsure what is suitable for you.",
+    "source_ids": ["UNICEF_MATNUT_001", "WHO_POSTNATAL_001"],
+    "review_status": "pending_clinical_review"
+  },
+  {
+    "id": "FAQ003",
+    "category": "hydration",
+    "question": "How much should I drink while recovering or breastfeeding?",
+    "answer": "Keep safe drinking water available and drink regularly. There is no single amount in this guide that is right for everyone. Ask your health worker for personal advice, especially if you have been told to limit fluids or are having difficulty drinking.",
+    "source_ids": ["UNICEF_MATNUT_001", "WHO_POSTNATAL_001"],
+    "review_status": "pending_clinical_review"
+  },
+  {
+    "id": "FAQ004",
+    "category": "breastfeeding",
+    "question": "Where can I get help with breastfeeding?",
+    "answer": "WHO and UNICEF recommend exclusive breastfeeding for the first six months of a baby's life. If feeding is painful or you have concerns about positioning, attachment or feeding, ask a health worker trained in breastfeeding for support. India's MAA programme also emphasizes counselling and support for breastfeeding mothers.",
+    "source_ids": ["WHO_BREASTFEEDING_001", "NHM_MAA_001"],
+    "review_status": "pending_clinical_review"
+  },
+  {
+    "id": "FAQ005",
+    "category": "emotional_wellbeing",
+    "question": "What if I feel sad, anxious or overwhelmed after birth?",
+    "answer": "If sadness, anxiety or feeling overwhelmed is troubling you, tell a health worker and ask for support. Postnatal care can include mental health support and referral to appropriate services. You deserve to be listened to and helped.",
+    "source_ids": ["WHO_PERINATAL_MH_001", "WHO_POSTNATAL_001"],
+    "review_status": "pending_clinical_review"
+  },
+  {
+    "id": "FAQ006",
+    "category": "follow_up",
+    "question": "When should I attend postpartum follow-up visits?",
+    "answer": "Postnatal care includes follow-up contacts for the mother and baby. The timing can depend on your health, birth and local care plan. Keep the appointments given by your care team, and contact them if you are unsure when you should be seen.",
+    "source_ids": ["WHO_POSTNATAL_001"],
+    "review_status": "pending_clinical_review"
+  },
+  {
+    "id": "FAQ007",
+    "category": "rest_and_self_care",
+    "question": "How can I rest and look after myself?",
+    "answer": "Rest when you can and accept practical help with meals, household tasks or caring for the baby if that feels helpful. Your recovery and activity needs may differ from someone else's, so ask your care team what is suitable for you.",
+    "source_ids": ["WHO_POSTNATAL_001", "UNICEF_MATNUT_001"],
+    "review_status": "pending_clinical_review"
+  },
+  {
+    "id": "FAQ008",
+    "category": "warning_signs",
+    "question": "What warning signs need urgent medical attention?",
+    "answer": "Seek medical care immediately for urgent warning signs such as trouble breathing, chest pain, a severe headache or vision changes, heavy bleeding, fever, severe belly pain, fainting, or new severe swelling or pain in one leg. This list is not a diagnosis or a complete list; if you feel something is seriously wrong, get urgent professional help.",
+    "source_ids": ["CDC_WARNING_SIGNS_001"],
+    "review_status": "pending_clinical_review"
+  },
+  {
+    "id": "FAQ009",
+    "category": "caesarean_recovery",
+    "question": "How should I care for myself after a caesarean birth?",
+    "answer": "Follow the wound-care and activity instructions given by your maternity team. Contact a health professional promptly if the wound becomes more painful, red or swollen, has discharge, or you develop a fever. Seek urgent care for any urgent warning sign.",
+    "source_ids": ["NHS_CSECTION_001", "CDC_WARNING_SIGNS_001"],
+    "review_status": "pending_clinical_review"
+  },
+  {
+    "id": "FAQ010",
+    "category": "family_support",
+    "question": "How can my family support me after birth?",
+    "answer": "Ask for the kind of help that works for you, such as help with food, household tasks, the baby or attending appointments. Respectful, practical support from family and care workers can be part of a positive postnatal experience.",
+    "source_ids": ["WHO_POSTNATAL_001", "NHM_MAA_001"],
+    "review_status": "pending_clinical_review"
+  },
+  {
+    "id": "FAQ011",
+    "category": "mental_health_support",
+    "question": "How can I get mental health support after having a baby?",
+    "answer": "Tell your health worker how you have been feeling and ask what support or referral is available. Mental health difficulties during pregnancy or after birth can be addressed with help from health services. If you may harm yourself or someone else, seek urgent help now and tell a trusted person nearby.",
+    "source_ids": ["WHO_PERINATAL_MH_001", "WHO_POSTNATAL_001"],
+    "review_status": "pending_clinical_review"
+  },
+  {
+    "id": "FAQ012",
+    "category": "professional_care",
+    "question": "When should I contact a healthcare professional?",
+    "answer": "Contact your maternity care team if a new or changing symptom worries you, or if you are unsure about your recovery or care plan. Do not wait for a routine appointment if you have an urgent warning sign; seek immediate medical care.",
+    "source_ids": ["WHO_POSTNATAL_001", "CDC_WARNING_SIGNS_001"],
+    "review_status": "pending_clinical_review"
+  }
+]
